@@ -253,6 +253,36 @@ for(const target of targets)for(const language of ['ja','en']){
     const app=withPages();app.el('printButton').click();app.frame();app.el('measureBox').scrollHeight=1e9;app.flushFrames();assert.equal(app.prints.length,0);
     app.el('measureBox').scrollHeight=100;app.fit();app.el('printButton').dispatch('click');app.el('mobilePrintButton').dispatch('click');app.flushFrames();assert.equal(app.prints.length,1);
   });
+  test(`${label}: a focused custom margin reaches native printing without swallowing the first button click`,()=>{
+    for(const button of ['printButton','mobilePrintButton']){
+      const app=withPages();
+      app.setting('marginGroup','custom');app.fit();
+      const input=app.el('customMargin');
+      input.focus();input.value='35';input.dispatch('input');
+      app.window.dispatch('beforeprint');
+      const sheets=app.el('pagesContainer').children;
+      assert.ok(sheets.every(p=>p.children[0].style.left==='35mm'&&p.children[0].style.top==='35mm'));
+      assert.equal(app.saved().customMargin,35);
+      assert.equal(app.prints.length,0,'typing never starts a print job');
+      input.dispatch('change'); // A browser sends this as focus leaves for Print.
+      assert.equal(app.el(button).disabled,false,'the unchanged value must not disable Print on blur');
+      app.el(button).click();app.flushFrames();assert.deepEqual(app.prints,[pages.slice(0,3)]);
+    }
+  });
+  test(`${label}: custom margin preserves partial edits and invalidates stale print requests`,()=>{
+    const app=withPages(),input=app.el('customMargin');
+    app.setting('marginGroup','custom');app.fit();
+    for(const value of ['','45']){
+      input.value=value;input.dispatch('input');
+      assert.equal(input.value,value,'do not rewrite an intermediate value');
+    }
+    input.dispatch('change');app.fit();
+    assert.equal(Number(input.value),40,'clamp on commit');
+    app.el('printButton').click();app.frame();
+    input.value='20';input.dispatch('input');app.fit();app.flushFrames();
+    assert.equal(app.prints.length,0);
+    assert.equal(app.el('pagesContainer').children[0].children[0].style.left,'20mm');
+  });
   test(`${label}: beforeprint refresh and native print shortcut remain available`,()=>{
     const app=withPages();app.type('Latest\nSecond');assert.equal(app.press('p',app.document.body,{ctrlKey:true}).defaultPrevented,false);assert.equal(app.press('p',app.document.body,{metaKey:true}).defaultPrevented,false);
     app.window.dispatch('beforeprint');assert.deepEqual(app.el('pagesContainer').children.map(p=>p.children[0].children[0].textContent),['Latest','Second']);
@@ -286,9 +316,33 @@ for(const target of targets){
     assert.match(badge[1],/<path d="M12 3 5 6v5c0 4\.6 2\.8 8 7 10 4\.2-2 7-5\.4 7-10V6z"/);
   });
 }
-test('the initial version badge matches the canonical app version',()=>{
+test('the header omits version information; Help and the footer use the canonical app version',()=>{
   const config=require('../app.config.json');
-  for(const target of targets)assert.equal(loadHtml(path.resolve(root,target)).match(/id="versionBadge">([^<]+)/)[1],`v${config.version}`,target);
+  for(const target of targets){
+    const app=boot(path.resolve(root,target),'ja');
+    const header=app.html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+    assert.doesNotMatch(header,/versionBadge|version-badge|\bv?\d+\.\d+\.\d+\b/,target);
+    assert.equal(app.el('buildVersion').textContent,config.version,target);
+    assert.equal(app.el('footerVersion').textContent,`v${config.version}`,target);
+    const generated=app.window.__MAX_TEXT_PRINT_BUILD__.generatedAtUtc;
+    if(!target.endsWith('.template.html')){
+      assert.ok(generated,target);
+      assert.equal(app.el('builtAt').textContent,generated.slice(0,16).replace('T',' ')+' UTC',target);
+    }
+  }
+});
+test('English unit labels follow the current counts after typing, splitting, and switching languages',()=>{
+  for(const target of targets){
+    const app=boot(path.resolve(root,target),'ja');
+    app.type('A');app.fit();app.el('languageButton').click();app.fit();
+    assert.equal(app.el('charUnit').textContent,'char');
+    assert.equal(app.el('lineUnit').textContent,'line');
+    assert.match(app.el('printJobSummary').textContent,/^1 page\b/);
+    app.type('A\nB');app.setting('pageSplitGroup','line');app.fit();
+    assert.equal(app.el('charUnit').textContent,'chars');
+    assert.equal(app.el('lineUnit').textContent,'lines');
+    assert.match(app.el('printJobSummary').textContent,/^2 pages\b/);
+  }
 });
 if(targets.length>1)test('source and every release share the same runtime and help content',()=>{
   const stable=file=>loadHtml(path.resolve(root,file)).replace(/\r\n/g,'\n').replace(/const APP_CONFIG = .*?;/,'const APP_CONFIG = {};').replace(/const BUILD_MANIFEST = .*?;/,'const BUILD_MANIFEST = {};').replace(/const EMBEDDED_ASSET_BUNDLE = .*?;/,'const EMBEDDED_ASSET_BUNDLE = {};');
