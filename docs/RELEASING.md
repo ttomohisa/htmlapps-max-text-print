@@ -12,11 +12,11 @@ When a new version is merged into **main**, the **Publish GitHub Release** workf
 4. Creates `v<version>` as a lightweight tag at that commit only after those checks pass. Existing tags are never moved or replaced.
 5. Publishes a GitHub Release named **Max Text Print v<version>** with the four downloadable assets.
 
-For v1.2.0, the expected downloads are:
+For v1.2.1, the expected downloads are:
 
-- `htmlapps-max-text-print-v1.2.0.html` — readable standalone HTML.
-- `htmlapps-max-text-print-v1.2.0.self-extract.html` — compressed, self-extracting standalone HTML.
-- `htmlapps-max-text-print-v1.2.0.zip` — HTML variants, bilingual documentation, manifests, licenses, and build provenance.
+- `htmlapps-max-text-print-v1.2.1.html` — readable standalone HTML.
+- `htmlapps-max-text-print-v1.2.1.self-extract.html` — compressed, self-extracting standalone HTML.
+- `htmlapps-max-text-print-v1.2.1.zip` — HTML variants, bilingual documentation, manifests, licenses, and build provenance.
 - `SHA256SUMS.txt` — SHA-256 checksums for the three files above.
 
 The source release version, tag, release title, and download names are derived from the config. New versions require a version bump and a changelog entry before merging.

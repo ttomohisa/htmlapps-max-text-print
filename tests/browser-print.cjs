@@ -7,6 +7,9 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const {PDFDocument}=require('pdf-lib');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa-artifacts');
+const config=require('../app.config.json');
+const repo=`https://github.com/${config.repository.owner}/${config.repository.name}`;
+const license=fs.readFileSync(path.join(root,'LICENSE'),'utf8').replace(/\r\n/g,'\n').trim();
 fs.mkdirSync(out,{recursive:true});
 const failures=[],results=[];
 const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failures.push({label,details});};
@@ -56,9 +59,50 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
    await page.locator('#helpButton').click();
    check(await page.locator('#closeHelpButton').isVisible(),`Help header close reachable ${language}/${width}`);
    check(await page.locator('#helpOkButton').count()===0,`Help footer close removed ${language}/${width}`);
+   const shell=await page.evaluate(()=>{
+    const footer=document.querySelector('.app-footer'),link=footer.querySelector('a.footer-link');
+    return {title:document.querySelector('header h1')?.textContent.trim(),lead:document.querySelector('.page-intro p')?.textContent.trim(),
+     headerVersion:!!document.querySelector('#versionBadge'),footerVisible:!!footer.getClientRects().length,
+     footerText:footer.textContent,repo:link?.href};
+   });
+   check(shell.title===config.name&&!shell.headerVersion&&!!shell.lead,`compact heading and introduction ${language}/${width}`,shell);
+   check(shell.footerVisible===(width>980)&&shell.footerText.includes('MIT')&&shell.repo===repo,`desktop-only repository footer ${language}/${width}`,shell);
+   const about=page.locator('#helpDialog .build-details > summary');
+   const licenseSummary=page.locator('#helpDialog .license-details > summary');
+   check((await about.innerText()).trim()===(language==='ja'?'アプリ情報':'About this app'),`localized app information ${language}/${width}`);
+   // Keyboard-generated clicks have zero coordinates; they are not backdrop clicks.
+   await about.press('Enter');
+   await licenseSummary.press('Space');
+   check(await page.locator('#appLicenseText').isVisible()&&(await page.locator('#appLicenseText').textContent()).trim()===license,`keyboard opens full MIT license ${language}/${width}`);
+   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.dialog-body').scrollWidth<=document.querySelector('.dialog-body').clientWidth+1),`open license fits ${language}/${width}`);
+   await licenseSummary.press('Space');await about.press('Enter');
    await page.keyboard.press('Escape');
    check(!(await page.locator('#helpDialog').evaluate(el=>el.open)),`Help Esc ${language}/${width}`);
   }
+ }
+ // Typing a custom margin used to leave native printing at 10 mm and make
+ // the first click disable Print on blur. Check real browser event ordering.
+ for(const width of [1360,320]){
+  const custom=await browser.newPage({viewport:{width,height:width===320?568:900},locale:'ja-JP'});
+  await custom.goto(source);
+  await custom.locator('#editor').fill('本日休業');
+  if(width===320)await custom.locator('#mobileSettingsToggle').click();
+  await custom.locator('#marginGroup [data-value="custom"]').click();
+  await custom.waitForFunction(()=>!document.querySelector('#printButton').disabled);
+  await custom.evaluate(()=>{
+   window.handoffs=[];
+   window.print=()=>window.handoffs.push(document.querySelector('.paper-content').style.left);
+   addEventListener('beforeprint',()=>{window.printMargin=document.querySelector('.paper-content').style.left;});
+  });
+  await custom.locator('#customMargin').fill('35');
+  const pdf=await PDFDocument.load(await custom.pdf({preferCSSPageSize:true,printBackground:true}));
+  const native=await custom.evaluate(()=>({margin:window.printMargin,focused:document.activeElement.id,calls:window.handoffs.length}));
+  check(pdf.getPageCount()===1&&native.margin==='35mm'&&native.focused==='customMargin'&&!native.calls,`focused margin reaches native print ${width}`,native);
+  await custom.locator(width===320?'#mobilePrintButton':'#printButton').click();
+  await custom.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
+  const calls=await custom.evaluate(()=>window.handoffs);
+  check(calls.length===1&&calls[0]==='35mm',`first direct Print click uses the edited margin ${width}`,calls);
+  await custom.close();
  }
  // Mobile uses a continuous editor -> settings -> preview flow rather than tabs.
  // Use a separate browser context so viewport and print-setting changes cannot
@@ -227,6 +271,21 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
  const verticalCenteredDocument=await PDFDocument.load(verticalCenteredPdf);
  check(verticalCenteredDocument.getPageCount()===1,'vertical letter spacing still prints one page',verticalCenteredDocument.getPageCount());
  await page.emulateMedia({media:'screen'});
+ // A fallback glyph may paint outside its DOM Range. Compare the same
+ // print-media sheet with and without the inner clip, not just its line boxes.
+ await page.locator('#letterSpacing').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ for(const leading of ['0.85','0.90']){
+  await page.locator('#lineHeight').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},leading);await ready();
+  await page.emulateMedia({media:'print'});
+  const sheet=page.locator('.paper'),content=sheet.locator('.paper-content');
+  const guarded=await content.evaluate(el=>getComputedStyle(el).overflow==='hidden');
+  const clipped=await sheet.screenshot();
+  await content.evaluate(el=>{el.style.overflow='visible';});
+  const full=await sheet.screenshot();
+  await content.evaluate(el=>{el.style.overflow='';});
+  check(guarded&&clipped.equals(full),`vertical monospace CJK ink fits at line height ${leading}`);
+  await page.emulateMedia({media:'screen'});
+ }
  await setting('writingMode','horizontal-tb');
  await page.locator('#pageSplitGroup [data-value="line"]').click();
  await page.locator('#uniformFontToggle').check();await ready();
@@ -248,7 +307,12 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
   const local=await browser.newPage();const localErrors=[];local.on('pageerror',e=>localErrors.push(e.message));
   await local.goto(pathToFileURL(path.join(root,variant)).href);await local.locator('#editor').fill('Local file');
   await local.waitForFunction(()=>!document.querySelector('#printButton').disabled);
-  check((await local.locator('#versionBadge').innerText())==='v1.2.0'&&!localErrors.length,`file opening ${variant}`,localErrors);await local.close();
+  const version=await local.evaluate(()=>({
+   app:document.querySelector('#buildVersion')?.textContent,footer:document.querySelector('#footerVersion')?.textContent,
+   header:!!document.querySelector('#versionBadge')
+  }));
+  check(version.app===config.version&&version.footer==='v'+config.version&&!version.header&&!localErrors.length,`file opening ${variant}`,{version,localErrors});
+  await local.close();
  }
  check(requests.filter(url=>/^https?:/.test(url)&&url!==source).length===0,'no runtime network requests',requests);
  check(errors.length===0,'no console errors',errors);

@@ -56,6 +56,11 @@ $Files = @(
   @("dist/build-size-report.json", "build-size-report.json"),
   @("README.md", "README.md"),
   @("README.ja.md", "README.ja.md"),
+  @("assets/screenshot.png", "assets/screenshot.png"),
+  @("assets/screenshot-en.png", "assets/screenshot-en.png"),
+  @("docs/PRINTING.md", "docs/PRINTING.md"),
+  @("docs/RELEASING.md", "docs/RELEASING.md"),
+  @("CONTRIBUTING.md", "CONTRIBUTING.md"),
   @("APP_SPEC.md", "APP_SPEC.md"),
   @("CHANGELOG.md", "CHANGELOG.md"),
   @("LICENSE", "LICENSE"),
@@ -66,7 +71,9 @@ foreach ($Pair in $Files) {
   $Source = Join-Path $Root $Pair[0]
   if (-not (Test-Path $Source -PathType Leaf)) { throw "Release input is missing: $($Pair[0])" }
   if ((Get-Item $Source).Length -eq 0) { throw "Release input is empty: $($Pair[0])" }
-  Copy-Item -LiteralPath $Source -Destination (Join-Path $BundleRoot $Pair[1])
+  $Destination = Join-Path $BundleRoot $Pair[1]
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Destination) | Out-Null
+  Copy-Item -LiteralPath $Source -Destination $Destination
 }
 
 Copy-Item (Join-Path $BundleRoot $Readable) (Join-Path $ReleaseRoot $Readable)

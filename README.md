@@ -6,94 +6,64 @@
 
 [日本語版 README](README.ja.md)
 
-A single-HTML browser app that fits entered text to the largest size that stays within the selected paper, with optional multi-page splitting and direct printing from the browser.
+Print a sign at the largest text size that fits your paper. You can fit a whole notice on one sheet or print a separate sign for each line or character.
 
-## 🚀 Live demo
+[Open Max Text Print on GitHub Pages](https://ttomohisa.github.io/htmlapps-max-text-print/) · No installation or account required.
 
-### [Open Max Text Print on GitHub Pages](https://ttomohisa.github.io/htmlapps-max-text-print/)
-
-GitHub Pages delivers the initial HTML. After it loads, text fitting, page splitting, preview, and print layout are processed locally on your device. Entered text is not sent to a server by the app.
-
-[![Max Text Print screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-max-text-print/)
+[![Three signs entered on separate lines, with the first sign in the A4 print preview](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-max-text-print/)
 
 ## Features
 
-- A3 / A4 (default) / A5 / Letter paper, with independent paper orientation and horizontal/vertical writing.
-- Automatic wrapping ON/OFF; OFF preserves only explicit line breaks.
-- Optional common font size: use the largest size that fits every page.
-- A preprint summary shows the full job and relevant warnings. Check paper, orientation, scale 100%, and headers/footers OFF in the browser print dialog.
-- Vertical Japanese columns run right to left; Latin uses standard mixed orientation. Appearance depends on installed fonts and browser support.
+- Choose A3, A4, A5 or Letter. **Auto** compares portrait and landscape and picks one orientation for the entire job.
+- Fit each page independently or turn on **Use the same font size on all pages** to match a set of signs.
+- Choose horizontal or vertical writing independently of paper orientation. Vertical text runs in columns from right to left.
+- Set the typeface, bold, alignment, text and background colors, line height, letter spacing and outline. Turn off **Automatic wrapping** to keep only the line breaks you enter.
 
+## How to print on A4
 
-- **Fit text to paper automatically** — Enter text and the app finds the largest font size that stays inside the selected safe margin.
-- **Split one input into multiple sheets** — Keep everything on one page, put each line on its own page, or print each character on its own page.
-- **Fit every page independently** — Short and long page contents each get their own maximum font size.
-- **Preview before printing** — Enter a page number and choose Go or press Enter, or use Previous / Next and the Left / Right arrow keys.
-- **Print all pages in one job** — The native browser/OS print dialog receives every generated page together.
-- **Choose practical print settings** — Portrait / landscape / Auto, 10 mm / 5 mm / 0 mm / custom margins, local typefaces, bold, alignment, text/background colors, line height, letter spacing, and outline.
-- **Keep settings without an account** — Text and print settings are stored locally when browser storage is available. Reset actions can be undone from the toast immediately after use.
-- **Fully local processing** — No runtime CDN, API, analytics, telemetry, or remote font is used. Runtime connections are blocked with `connect-src 'none'`.
-- **Single HTML and bilingual UI** — Japanese / English are included in the same HTML, with a single-flow phone layout: editor, optional settings, preview, and a fixed Print button.
+1. Enter your text. For three signs, type `ENTRY`, `CHECK-IN` and `EXIT` on separate lines.
+2. Under **Page splitting**, choose **Each line** for one sheet per non-empty line. Leading and trailing spaces are removed. **Keep on one page** fits the entire notice on one sheet. **Each character** skips whitespace and prints one character per sheet.
+3. Check that the paper size is **A4**. The default orientation is **Auto** and the margin is **10 mm**. To keep each sign on a single line as shown above, turn off **Automatic wrapping**.
+4. Use the arrows to preview each page. To jump to a particular page, enter its number and choose **Go** or press Enter.
+5. Choose **Print**. The browser receives **all pages in order**, not just the one on screen. Select your printer, or **Save as PDF** if available.
+6. Match the paper size and orientation to the preview. Where available, set the scale to **100%**, turn off headers and footers and check the page count before printing.
 
-## Quick start
+On desktop, the preview sits beside the editor and settings. On a phone, scroll down from the editor to the preview and use **Print** at the bottom. If the button disappears while typing, close the keyboard. Expand **Paper and text settings** to change the paper or typeface, then **Layout, colors and more** for alignment, colors, wrapping and common sizing. **Before printing** appears above the sheet on desktop and below it on a phone. Warnings for a zero margin or colored background remain visible even when it is closed.
 
-### Use the web demo
+Use the upper-right **?** for **How to use & notes**. Expand **About this app** at the end for the version, full MIT license and the time this HTML file was built (UTC).
 
-Just [open the demo](https://ttomohisa.github.io/htmlapps-max-text-print/). No installation or account is required.
+### Editing and preview
 
-### Build a single HTML file for offline use
+- Outside text and settings fields, use `←` / `→` to navigate between pages when Help is closed. This does not change what prints.
+- **Clear** offers **Undo** for five seconds. Typing, pasting, starting text composition or seeing a new notification ends that option.
+- **Reset to defaults** restores the print settings, including page splitting, without clearing your text. The reset under **Advanced settings** affects only line height, letter spacing and outline. Both offer **Undo**.
+- **Print** is disabled for empty text, while the app recalculates, or when a page cannot fit. If you change the text or print settings before the dialog opens, choose **Print** again after the preview updates.
+- **Limit each print job to 200 pages.** Above this limit, the browser’s print command may print only the page on screen. Split the input into batches and use the app’s **Print** button.
 
-1. Download or clone this repository.
-2. On Windows, double-click `build-standalone.bat`.
-3. Copy the generated `dist/index.html` wherever you need it.
-4. Open that single file later without an internet connection or local web server.
+## Privacy and local storage
 
-The build has no runtime package to download in v1.2.0. It also generates `dist/index.self-extract.html`, a smaller gzip self-extracting variant for browsers that support `DecompressionStream`. Generated `dist/` files are intentionally not committed; GitHub Pages and CI rebuild them from source.
+After the initial HTML loads, the app fits text and lays out pages in your browser. It does not upload your text or settings. It uses no analytics, CDN, remote fonts or runtime API, and its Content Security Policy sets `connect-src 'none'`. The desktop GitHub link opens an external page only when selected.
 
-## Usage
+If browser storage is available, the app automatically saves your text and settings. On a shared device, clear the text after use. To remove settings as well, delete the site's stored data in your browser. Without storage, you can still print, but changes will not persist. Your browser or operating system sends the finished pages to the destination you choose.
 
-1. Enter or paste the text you want to print.
-2. If needed, choose **Page splitting**:
-   - **Keep on one page** — fit the complete input on one sheet.
-   - **Each line** — print each non-empty line on its own sheet.
-   - **Each character** — print each non-whitespace grapheme on its own sheet.
-3. Enter a whole page number from 1 to the total count, then choose **Go** or press **Enter** to jump directly. You can also use Previous / Next. When focus is not in a form field and Help is closed, `←` / `→` also moves through the preview.
-4. Adjust orientation, margin, typeface, color, or advanced settings if needed.
-5. Choose **Print**. All generated pages are sent to one native print dialog.
-6. Select a printer, or choose **Save as PDF** when you need a PDF file.
+## Browser and printer limitations
 
-On phones, the text box starts shorter so the print preview appears sooner, and it can be resized vertically. Page splitting and the print preview follow the text editor on the same screen. Expand **Paper and text settings** to access the **Paper** and **Text** groups; alignment, colors, wrapping, and less common options are under **Layout, colors and more**. Use the fixed **Print** button at the bottom. The detailed preprint checklist is collapsed on phones, but warnings for 0 mm margins and colored backgrounds stay visible. The local-processing badge is hidden on phones without changing how data is handled.
+Use a desktop or mobile browser with printing support. Available printers, PDF destinations and print options depend on the browser, operating system and printer driver.
 
-Page navigation changes only the preview; every generated page is still printed in its original order. Print is disabled while recalculating, for empty input, or above the 200-page limit. Changing text or print settings before the dialog opens cancels the pending request; choose Print again after recalculation.
+- **Margins:** Choose 10 mm, 5 mm, 0 mm or **Custom** (0 to 40 mm). A valid custom value updates the preview and print layout without leaving the field. On A4 portrait, a 10 mm margin leaves a 190 × 277 mm area for the text. Letter shapes, alignment and extra clearance can leave more than 10 mm between the ink and the edge. Check for added margins or scaling in the print dialog if the text looks smaller than expected.
+- **Edges and color:** A 0 mm margin does not enable borderless printing. A printer may clip the edges. For colored backgrounds, enable **Background graphics** if needed.
+- **Fonts and characters:** The app uses installed fonts. Local substitutions can change wrapping and text size. If lines or vertical columns overlap, increase **Line height** under **Advanced settings**. Without `Intl.Segmenter`, **Each character** splits by Unicode code point, which can break up some emoji and combining characters.
 
-Help now presents three steps plus essential printing, storage, and privacy notes. It keeps the background still while open, and closes via the top-right button, Escape, or the backdrop.
+See [Printing behavior and limitations](docs/PRINTING.md).
 
-### Page splitting and orientation
+## Offline use
 
-Every generated page is fitted independently by default, but the paper orientation is shared by the whole print job. **Auto** evaluates portrait and landscape across the generated pages and chooses one orientation for the job; mixed portrait/landscape pages are intentionally not produced.
+No local web server or internet connection is required.
 
-Character-per-page mode uses `Intl.Segmenter` when available so emoji and combining characters are not split in the middle. The app limits one operation to 200 generated pages to avoid accidental very large print jobs.
+- **GitHub Release:** Open `htmlapps-max-text-print-v<version>.html` in a browser. You can download the HTML on its own or extract it from the release ZIP.
+- **Source checkout:** Open `max-text-print.html` or run `build-standalone.bat` on Windows to generate `dist/index.html`.
 
-### Clearing text safely
-
-**Clear** offers **Undo** for five seconds, until another toast replaces it or you begin typing, pasting, or composing text. New input ends Clear Undo so earlier text cannot overwrite it. Changing print settings or language alone keeps Clear Undo available.
-
-### Resetting saved print settings
-
-Print settings are saved locally. **Reset to defaults** restores page splitting, orientation, margin, typeface, alignment, colors, and advanced settings. The toast shown immediately afterward includes **Undo**. Advanced settings also have their own smaller reset action with Undo.
-
-## Printing notes
-
-A normal web page cannot fully force browser, operating-system, or physical-printer settings.
-
-- If output is unexpectedly small, check that print scaling is 100%.
-- A 0 mm margin can be clipped by printers that cannot print to the physical edge. The 10 mm default is safer for general use.
-- Colored backgrounds may require enabling **Background graphics** or a similarly named print option.
-- The app uses fonts installed on the current device. If a named font is unavailable, a local fallback is used, so appearance and fitted size can vary slightly between devices.
-- All generated pages use one shared portrait or landscape orientation.
-- The app opens the native print dialog; it cannot silently bypass that dialog and print directly.
-
-See [docs/PRINTING.md](docs/PRINTING.md) for implementation details and limitations.
+The smaller self-extracting file (`.self-extract.html`) requires `DecompressionStream`. If it does not open, use the regular HTML.
 
 ## Publish with GitHub Pages
 
@@ -112,7 +82,7 @@ Each build verifies the standalone HTML, runtime-network restriction, embedded f
 .
 ├─ src/index.template.html       # Application source
 ├─ app.config.json               # App metadata and build settings
-├─ dependencies.json             # Embedded runtime dependencies (none in v1.2.0)
+├─ dependencies.json             # Embedded runtime dependencies (none)
 ├─ dependencies.lock.json        # Pinned dependency lock
 ├─ build-standalone.bat          # Windows build entry point
 ├─ build-standalone.ps1          # Standalone HTML builder
@@ -139,33 +109,13 @@ The full repository check also runs the dependency-free Node.js interaction regr
 
 No npm runtime package is currently required by the app. The dependency-update workflow remains in the repository so future pinned dependencies can be reviewed through Issues rather than updated automatically.
 
-
 Browser/PDF regressions are in `tests/browser-print.cjs` and run in CI with pinned dev-only Playwright and pdf-lib packages. They do not become runtime dependencies.
 
 Releases are prepared and checked as downloadable HTML, ZIP, and SHA-256 files during PR validation. After the repository owner merges a new version into `main`, [the release workflow](docs/RELEASING.md) builds and tests that exact commit, then creates its version tag and publishes the GitHub Release. An open PR never publishes a tag or release.
 
-## Privacy and runtime network protection
-
-The generated HTML includes a Content Security Policy with `connect-src 'none'`. Max Text Print does not use runtime APIs, CDNs, analytics, telemetry, or remote fonts.
-
-On the GitHub Pages version, the initial HTML request is required to open the app. After that, entered text, settings, fitting, and page layout stay in the browser. Local storage is used for text and settings when available. On shared devices, clear the app/browser site data if you do not want that content to remain.
-
-For use with the network completely disconnected, open `dist/index.html` locally.
-
-## Limitations
-
-- Print scaling, printable hardware margins, and printer availability are controlled by the browser, OS, and printer driver.
-- Edge-to-edge printing is not guaranteed even when 0 mm is selected in the app.
-- Background colors may not print unless background graphics are enabled in the print dialog.
-- System-font availability differs by device, so exact line breaks and maximum fitted sizes can vary.
-- Auto orientation selects one orientation for the complete job; mixed orientations are not supported.
-- Up to 200 pages can be generated in one operation.
-- Browsers without `Intl.Segmenter` fall back to Unicode code-point splitting for character-per-page mode.
-- The self-extracting HTML requires `DecompressionStream`; use `dist/index.html` on browsers that do not support it.
-
 ## Dependencies
 
-Max Text Print v1.2.0 has no third-party runtime dependencies. It uses browser-native APIs and locally installed system fonts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Max Text Print has no third-party runtime dependencies. It uses browser-native APIs and locally installed system fonts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 

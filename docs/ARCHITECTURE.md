@@ -9,14 +9,16 @@ Max Text Print is a dependency-free single-page application whose editable sourc
 Before fitting, the input is converted into one or more page strings according to the selected mode:
 
 - Keep on one page: the complete input stays together.
-- Each line: every non-empty line becomes one page.
+- Each line: trim both ends of each line, then use one page per non-empty line.
 - Each character: every non-whitespace grapheme becomes one page. `Intl.Segmenter` is used when available, with Unicode code-point splitting as a fallback.
 
-A maximum of 200 generated pages is enforced before printing. Older saved selections of the removed blank-line mode are migrated to the single-page option.
+The app’s Print buttons allow up to 200 pages. Above this limit the page count and navigation remain available, but the DOM contains only the current preview sheet. The browser’s own print command can therefore output that sheet alone. The navigation bar only announces all-page printing for a valid multi-page job. Older saved selections of the removed blank-line mode are migrated to the single-page option.
 
 ## Fitting algorithm
 
-Each generated page is measured independently in an off-screen measurement box using the same font family, weight, line height, letter spacing, wrapping rules, and safe-area dimensions as the visible paper. The app binary-searches from 0.5 to 1200 pt and rounds the result down to 0.5 pt. Shared 0.2 em plus outline/1 px padding reserves room for font overhang; scroll extents and four-sided DOM Range bounds must both fit. The proportional gutter prevents tight leading and vertical glyphs from clipping at the safe-area boundary.
+Each generated page is measured independently in an off-screen measurement box using the same font family, weight, line height, letter spacing, wrapping rules, and safe-area dimensions as the visible paper. The app binary-searches from 0.5 to 1200 pt and rounds the result down to 0.5 pt. Padding of 0.2 em plus the outline width and 1 px reserves room for font overhang; scroll extents and four-sided DOM Range bounds must both fit. If the first line or vertical column still extends past its starting edge (for example, Japanese fallback fonts in Firefox), the measured shortfall is added to both block edges. The app rechecks scroll extents and all four bounds, and carries the same correction into preview and print. Final rounded and common sizes use their own measurements.
+
+With vertical writing and a line height below 1, a glyph can paint beyond its measured range. The app adds half the difference from 1 em to each outer block edge during measurement, preview and print. This does not increase the gap between columns.
 
 For a fixed orientation, every page receives its own maximum size by default. With common sizing enabled, the minimum of these maxima is used for all pages, and Auto compares the resulting common sizes. In Auto orientation, portrait and landscape are evaluated for the full page set and one shared orientation is selected for the whole print job. Mixed portrait/landscape output is intentionally not generated.
 
@@ -42,13 +44,15 @@ Clear Undo belongs to the current clear operation. Starting text editing (includ
 
 ## Printing
 
+Valid custom margin input updates the same saved settings and fit calculation without requiring blur. Intermediate invalid values are left alone until change. When the committed value is already current, the handler skips an unnecessary refit so a click on Print can complete.
+
 Text and print-setting changes invalidate an output revision and disable both Print buttons until the debounced fit completes. A Print request recomputes before checking validity, then captures that revision and a request token. At the final animation-frame handoff it rejects superseded requests, recomputes, and checks validity again. Preview navigation does not change the output revision, so printing still includes every page. `beforeprint` continues to refresh output for native browser shortcuts; Ctrl/Cmd+P is not intercepted.
 
 `window.print()` opens the native browser/OS print dialog. The application does not bypass that dialog and does not implement its own PDF encoder. Users who need a PDF can select the browser or OS **Save as PDF** destination.
 
 ## Network
 
-There are no third-party runtime dependencies. The generated application CSP blocks runtime connections with `connect-src 'none'`; external fonts, scripts, analytics, telemetry, and APIs are not used.
+There are no third-party runtime dependencies. The generated application CSP blocks runtime connections with `connect-src 'none'`; external fonts, scripts, analytics, telemetry, and APIs are not used. The desktop GitHub link is an explicit navigation, not an application request.
 
 ## Brand assets
 
@@ -59,10 +63,10 @@ The standard build also regenerates `max-text-print.html` byte-for-byte from the
 
 A central paper-size table supplies portrait dimensions for A3/A4/A5/Letter; landscape swaps the physical axes. Dynamic @page uses those exact dimensions. Automatic wrapping uses pre-wrap/anywhere; OFF uses pre/normal. Both preserve explicit line breaks. Vertical writing uses vertical-rl and text-orientation:mixed in measurement and output; paper orientation is unchanged. Physical horizontal/vertical alignment is mapped onto the corresponding inline/block axes.
 
-The Help dialog uses a single top-right dismissal control plus Esc/backdrop, without a redundant footer Close action. PDF saving remains a plain textual hint without a generic information icon.
+The Help dialog uses a single top-right dismissal control plus Esc/backdrop, without a redundant footer Close action. A final About section displays the app version, the MIT license and the build timestamp in UTC from the readable HTML, also when opened through the self-extracting loader. Viewing the license does not require a connection. PDF saving remains a plain textual hint without a generic information icon.
 
 The preprint summary describes the entire job, not only the preview page. It discloses browser/OS control limits and shows conditional edge and background warnings. On narrow screens the checklist is collapsed by default, but both warning boxes remain visible independently of its disclosure state.
 
 ## Responsive workflow
 
-Desktop retains the side-by-side editor/settings and paper preview. At 980px and below, mobile starts with an 88px vertically resizable text box and uses one continuous flow: text editor, a single page-splitting select, collapsible paper/text settings, paper preview, page navigation, and a fixed Print action. Both split controls share the same persisted state; changing one updates the other. A compact settings summary reflects paper size, selected orientation setting, and safe margin. Its mobile disclosure presents Paper and Text groups first; Layout/Colors and wrapping/common-size/advanced settings are kept behind a second optional disclosure. Desktop shows all groups without the extra disclosure. The Bold control is a full-row label on mobile. During input focus the fixed Print action is hidden to prevent keyboard overlap. This responsive layout changes the presentation only; fit calculations, page DOM, native printing, page limits, settings persistence, and Undo keep the same implementation.
+Desktop retains the side-by-side editor/settings and paper preview. At 980px and below, mobile starts with an 88px vertically resizable text box and uses one continuous flow: text editor, a single page-splitting select, collapsible paper/text settings, paper preview, page navigation, and a fixed Print action. Both split controls share the same persisted state; changing one updates the other. A compact settings summary reflects paper size, selected orientation setting, and safe margin. Its mobile disclosure presents Paper and Text groups first; Layout/Colors and wrapping/common-size/advanced settings are kept behind a second optional disclosure. Desktop shows all groups without the extra disclosure. The Bold control is a full-row label on mobile. The fixed Print action hides when the visual viewport shrinks by more than 140 px during editing, not simply on focus. The desktop subtitle, local-processing label and footer are omitted at this breakpoint. This responsive layout changes the presentation only; fit calculations, page DOM, native printing, page limits, settings persistence, and Undo keep the same implementation.

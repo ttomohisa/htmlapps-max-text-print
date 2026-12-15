@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.1 - 2026-12-15
+
+### English
+
+- Simplify the header and place the version, MIT license and UTC build time at the end of Help. Keep the footer and local-processing label on desktop only.
+- Update the preview and native print layout as soon as a valid custom margin is entered. The first Print click after the preview updates now opens the dialog.
+- Fix a Firefox issue that could leave Japanese text such as “本日休業” at 0.5 pt and disable printing.
+- Fix clipped strokes in vertical text at line heights below 1.0, such as “本日休業” in a monospaced font.
+- Hide “Print all … pages” when the job exceeds 200 pages or a page does not fit.
+- Include the screenshots and local guides linked from both READMEs in the release ZIP.
+
+### 日本語
+
+- ヘッダーを整理し、「使い方と注意事項」の末尾にバージョン・MITライセンス・生成日時（UTC）を表示。スマホではフッターと「完全ローカル処理」を非表示にしました。
+- 余白の指定後、入力欄から移動する前に印刷すると古い値が使われたり、最初の「印刷する」が効かなかったりする不具合を修正しました。
+- 一部のFirefox環境で「本日休業」などの日本語を入力すると、文字サイズが0.5 ptのままになり印刷できない問題を修正しました。
+- 縦書きで行間を1.0未満にすると、等幅の「本日休業」などで文字の端が欠ける問題を修正しました。
+- 200ページを超えたときや文字が用紙に収まらないときは、「○ページをまとめて印刷します」と表示しないようにしました。
+- 配布ZIPに日英READMEから参照する画像と説明書を同梱しました。
+
 ## 1.2.0 - 2026-11-05
 
 - Add post-merge release automation with version-tag creation, GitHub Release, downloadable standalone HTML and ZIP assets, and SHA-256 checksums; PRs validate release packages without publishing them.

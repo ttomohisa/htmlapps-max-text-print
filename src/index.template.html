@@ -11,9 +11,9 @@
   <style id="printPageStyle">@page { size: A4 portrait; margin: 0; }</style>
   <style>
     :root{
-      --brand:#16624F;--brand-2:#0f4f40;--brand-soft:#eaf4f1;--ink:#17201d;--muted:#66736e;
-      --line:#dbe3df;--line-strong:#bcc9c4;--surface:#fff;--surface-2:#f6f8f7;--danger:#a82d2d;
-      --warning:#8a5a00;--shadow:0 12px 32px rgba(22,43,35,.10);--radius:18px;--radius-sm:12px;
+      --brand:#16624F;--brand-2:#0f4f40;--brand-soft:#eaf4f1;--ink:#20211f;--muted:#666963;
+      --line:#dadbd6;--line-strong:#bfc1ba;--surface:#fff;--surface-2:#f5f5f2;--danger:#a82d2d;
+      --warning:#8a5a00;--shadow:0 12px 32px rgba(22,43,35,.10);--radius:14px;
       --focus:0 0 0 3px rgba(22,98,79,.20);font-family:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
     }
     *{box-sizing:border-box}
@@ -27,28 +27,22 @@
     button:disabled{cursor:not-allowed;opacity:.45}
     :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
     .app{min-height:100vh}
-    .topbar{min-height:66px;background:var(--surface-2);border-bottom:1px solid color-mix(in srgb,var(--line) 82%,transparent);position:sticky;top:0;z-index:20}
+    .topbar{min-height:66px;background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid color-mix(in srgb,var(--line) 82%,transparent);position:sticky;top:0;z-index:20}
     .topbar-inner{width:min(1180px,100%);min-height:66px;margin:0 auto;padding:10px clamp(14px,2.8vw,30px);display:flex;align-items:center;gap:14px}
     .brand{display:flex;align-items:center;gap:10px;min-width:0}
     .brandmark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:25%;background:transparent;color:#fff;box-shadow:0 1px 2px rgba(22,43,35,.08)}
     .brandmark svg{width:100%;height:100%;display:block}
     .brandcopy{min-width:0}
-    .brandname{margin:0;font-size:17px;font-weight:760;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .version-badge{display:inline-flex;align-items:center;margin-left:7px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface-2);font-size:11px;font-weight:650;vertical-align:2px}
-    .brandtag{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
-    .lang-button{min-width:0;padding:5px 1px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.02em;cursor:pointer}
-    .lang-button:hover{color:var(--ink)}
-    .dialog-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;cursor:pointer}
-.app-footer{padding:24px 16px 40px;color:var(--muted);text-align:left;font-size:12px}
-    .icon-button:hover{border-color:var(--line-strong);background:var(--surface-2)}
-    .icon-button svg{width:20px;height:20px;display:block}
-    .header-icon-button{width:auto;height:auto;padding:5px 1px;border:0;border-radius:0;background:transparent;color:var(--muted)}
-    .header-icon-button:hover{border-color:transparent;background:transparent;color:var(--ink)}
-    .page-intro{width:min(1180px,100%);margin:0 auto;padding:22px clamp(14px,2.8vw,30px) 0;display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-    .page-intro h1{margin:0;font-size:clamp(21px,3vw,26px);line-height:1.3;letter-spacing:-.025em}
-    .page-intro p{margin:5px 0 0;max-width:760px;color:var(--muted);font-size:13px;line-height:1.55}
-    .local-badge{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;margin-top:3px;padding:7px 0;border:0;border-radius:0;color:var(--brand);background:transparent;font-size:12px;font-weight:500;white-space:nowrap}
+    .brandname{margin:0;font-size:17px;font-weight:760;line-height:1.3;letter-spacing:.01em;overflow-wrap:anywhere}
+    .brandtag{font-size:12px;color:var(--muted);margin-top:2px}
+    .top-actions{margin-left:auto;margin-right:-8px;flex:none;display:flex;align-items:center;gap:4px}
+    .lang-button,.header-icon-button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:8px;border:0;background:transparent;color:var(--muted)}
+    .lang-button{font-size:12px;font-weight:760;letter-spacing:.02em}
+    .lang-button:hover,.header-icon-button:hover{color:var(--ink)}
+    .header-icon-button svg{width:20px;height:20px;display:block}
+    .page-intro{width:min(1180px,100%);margin:0 auto;padding:22px clamp(14px,2.8vw,30px) 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .page-intro p{margin:0;max-width:790px;color:var(--muted);font-size:13px;line-height:1.65}
+    .local-badge{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--brand);font-size:12px;font-weight:500;white-space:nowrap}
     .local-badge svg{width:15px;height:15px;display:block}
     .shell{max-width:1180px;margin:0 auto;padding:18px clamp(14px,2.8vw,30px) 22px;display:grid;grid-template-columns:minmax(340px,470px) minmax(520px,1fr);gap:18px;align-items:start}
     .left-stack{display:grid;gap:16px}
@@ -56,11 +50,10 @@
     .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 0}
     .step-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:760}
     .step-badge{width:28px;height:28px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px}
-    .card-sub{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.55}
     .card-body{padding:16px 18px 18px}
-    .editor{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line-strong);border-radius:14px;padding:15px 16px;line-height:1.55;background:#fff}
+    .editor{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line-strong);border-radius:10px;padding:15px 16px;line-height:1.55;background:#fff}
     .editor:focus{outline:none;border-color:var(--brand);box-shadow:var(--focus)}
-    .editor::placeholder{color:#9aa5a1}
+    .editor::placeholder{color:var(--muted);opacity:1}
     .editor-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
     .editor-meta{font-size:12px;color:var(--muted)}
     .tool-buttons{display:flex;gap:8px}
@@ -133,56 +126,76 @@
     .page-print-summary{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap}
     .print-summary{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
     .print-summary strong{font-size:13px}
-    .paper-stage{height:calc(100vh - 172px);min-height:580px;background:#e9eeec;position:relative;overflow:hidden}
+    .paper-stage{background:#e9eeec;position:relative;overflow:hidden}
+    @media screen{
+      /* Size only the on-screen stage; the printed sheets keep their physical dimensions. */
+      .preview-card{display:flex;flex-direction:column;min-height:max(560px,calc(100vh - 144px))}
+      .paper-stage{flex:1 0 280px}
+    }
     .paper{display:none;position:absolute;left:50%;top:24px;transform-origin:top center;background:#fff;box-shadow:var(--shadow);overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .paper.is-preview-active{display:block}
     .paper-content{position:absolute;display:flex;overflow:hidden}
     .paper-text{box-sizing:border-box;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-rendering:optimizeLegibility}
-    .empty-preview{position:absolute;inset:0;display:grid;place-items:center;color:#9aa5a1;font-size:14px;pointer-events:none;text-align:center;padding:20px}
-    .preview-footer{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);background:#fff;font-size:12px;color:var(--muted)}
-    .preview-status{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .empty-preview{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;pointer-events:none;text-align:center;padding:20px}
+    .preview-footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);background:#fff;font-size:12px;color:var(--muted)}
+    .preview-status{min-width:0;overflow-wrap:anywhere}
     .print-hint{display:flex;align-items:center;gap:5px}
     .print-hint svg{flex:none}
     #measureBox{position:fixed;left:-10000px;top:-10000px;visibility:hidden;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;box-sizing:border-box}
     .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1e2825;color:#fff;border-radius:12px;padding:11px 12px 11px 14px;display:flex;align-items:center;gap:14px;z-index:80;box-shadow:0 12px 28px rgba(0,0,0,.18);transition:.18s}
     .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
     .toast button{border:0;background:transparent;color:#9de1cf;font-weight:760;padding:4px}
-    dialog{border:0;border-radius:18px;padding:0;max-width:min(620px,calc(100vw - 32px));width:100%;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+    dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 28px));max-width:100%;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden;color:var(--ink);box-shadow:var(--shadow)}
+    dialog[open]{display:flex;flex-direction:column}
     dialog::backdrop{background:rgba(21,31,28,.44)}
-    .dialog-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+    .dialog-head{display:flex;align-items:center;flex:none;gap:12px;padding:10px 14px 10px 20px;border-bottom:1px solid var(--line)}
     .dialog-head h2{font-size:17px;margin:0}
-    .dialog-head button{margin-left:auto}
-    .dialog-body{padding:18px 20px 20px;line-height:1.7;color:#394640;font-size:14px}
+    .dialog-close{display:grid;place-items:center;flex:none;margin-left:auto;width:44px;height:44px;border:0;background:transparent}
+    .dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px calc(20px + env(safe-area-inset-bottom));line-height:1.65;color:#394640;font-size:14px}
     .dialog-body h3{font-size:14px;margin:18px 0 6px;color:var(--ink)}
     .dialog-body h3:first-child{margin-top:0}
     .dialog-body ul,.dialog-body ol{padding-left:22px;margin:7px 0 12px}
     .dialog-body li+li{margin-top:7px}
     .dialog-body p{margin:8px 0 12px}
-    .dialog-foot{padding:0 20px 18px;display:flex;justify-content:flex-end}
-    .mobile-bottom,.mobile-intro,.mobile-settings-toggle,.mobile-extra-settings-toggle,.mobile-page-split-select,.mobile-reset-settings{display:none}
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--ink); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--brand); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--brand); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#buildVersion { font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums; }
+    .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--brand);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .app-footer { width:min(1180px,100%);margin:0 auto;padding:0 clamp(14px,2.8vw,30px) 32px;color:var(--muted);font-size:12px; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:2px solid var(--brand);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
+    .mobile-bottom,.mobile-settings-toggle,.mobile-extra-settings-toggle,.mobile-page-split-select,.mobile-reset-settings{display:none}
     .settings-category,.settings-extra{display:contents}
     .settings-category h3{display:none}
     .bold-copy{display:flex;flex-direction:column;gap:2px}
     .bold-copy strong{font-size:12px;font-weight:680}
     .bold-copy small{font-size:11px;color:var(--muted)}
-    .desktop-intro{display:inline}
     .print-summary details summary{cursor:pointer;font-weight:750;font-size:13px;color:var(--ink)}
     .print-check-content{padding-top:7px}
-    .version-note{font-size:11px;color:var(--muted)}
     @media (max-width: 980px){
       .topbar{min-height:58px}
-      .topbar-inner{min-height:58px;padding:8px 16px}
+      .topbar-inner{min-height:58px;padding:7px 16px;gap:8px}
       .brandmark{width:34px;height:34px}
       .brandname{font-size:15px}
-      .brandtag,.version-badge{display:none}
-      .top-actions{gap:4px}
-      .lang-button,.header-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px}
-      .header-icon-button svg{width:20px;height:20px}
-      .page-intro{display:block;padding:18px 16px 0}
-      .page-intro h1{font-size:22px;line-height:1.35;letter-spacing:-.02em}
-      .page-intro p{font-size:13px;line-height:1.55;margin-top:5px}
-      .desktop-intro{display:none}
-      .mobile-intro{display:inline}
+      .brandtag{display:none}
+      .page-intro{display:block;padding:14px 16px 0}
       .local-badge{display:none}
       .app-footer{display:none}
       .shell{display:flex;flex-direction:column;gap:0;padding:16px 16px calc(108px + env(safe-area-inset-bottom))}
@@ -193,7 +206,7 @@
       #previewSection{order:3;width:100%;display:flex;flex-direction:column}
       .card-head{padding:0 0 9px}
       .card-body{padding:0}
-      .step-badge,.card-sub{display:none}
+      .step-badge{display:none}
       .step-title{font-size:14px;font-weight:740}
       .editor{height:88px;min-height:88px;max-height:50dvh;resize:vertical;overflow:auto;border-radius:12px;padding:11px 14px;background:#fff;font-size:16px;line-height:1.5}
       .editor-tools{margin-top:9px}
@@ -239,12 +252,12 @@
       #settingsBody .color-control span{overflow-wrap:anywhere}
       .grid-2,.color-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
       .field{min-width:0}
-      .preview-card{position:static;overflow:visible}
+      .preview-card{position:static;overflow:visible;min-height:0}
       .preview-toolbar{order:1;padding:0 0 12px;border:0;background:transparent}
       .preview-heading{font-size:15px}
       .fit-chip{margin-left:auto;font-size:11px;padding:5px 8px}
       .desktop-print,.preview-actions{display:none!important}
-      .paper-stage{order:2;height:clamp(260px,46dvh,430px);min-height:0;border:1px solid var(--line);border-radius:12px;background:#e9eeec;overflow:hidden}
+      .paper-stage{order:2;flex:none;height:clamp(260px,46dvh,430px);min-height:0;border:1px solid var(--line);border-radius:12px;background:#e9eeec;overflow:hidden}
       .paper{box-shadow:0 8px 24px rgba(22,43,35,.12)}
       .page-nav-bar{order:3;padding:10px 0 0;justify-content:center;border:0;background:transparent}
       .page-nav-button{width:44px;height:44px}
@@ -255,7 +268,6 @@
       .print-check-content{font-size:12px;padding-top:5px}
       .print-summary .warning-box{margin-top:8px}
       .preview-footer{order:5;display:block;border:0;padding:10px 1px 0;background:transparent;font-size:12px}
-      .preview-status{white-space:normal;overflow:visible}
       .print-hint{margin-top:7px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
       .mobile-bottom{position:fixed;display:block;left:0;right:0;bottom:0;z-index:50;padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(22,43,35,.06)}
       .mobile-bottom .mobile-print{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 16px;border:0;border-radius:11px;background:var(--brand);color:#fff;font-size:15px;font-weight:750}
@@ -265,7 +277,6 @@
       .toast{bottom:calc(82px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);justify-content:space-between}
     }
     @media (max-width: 560px){
-      .page-intro h1{font-size:21px}
       #settingsBody .settings-category[data-group="text"] .grid-2{grid-template-columns:minmax(0,1fr)}
       .page-split-block{margin-top:15px}
       .shell{padding-top:14px}
@@ -273,7 +284,7 @@
       .page-nav-bar{gap:6px}
       .segmented button{padding:9px 4px}
       .preview-footer{padding-bottom:0}
-      dialog{max-height:calc(100dvh - 20px);margin:auto 10px 10px;border-radius:18px 18px 12px 12px}
+      dialog{max-height:calc(100dvh - 20px);margin:auto 10px 10px;width:calc(100% - 20px);border-radius:18px 18px 12px 12px}
       .dialog-body{overflow:auto;max-height:calc(100dvh - 105px)}
     }
     @media (prefers-reduced-motion: reduce){
@@ -318,44 +329,38 @@
 </svg>
           </div>
           <div class="brandcopy">
-            <div class="brandname"><span id="brandName">Max Text Print</span><span class="version-badge" id="versionBadge">v1.2.0</span></div>
-            <div class="brandtag" data-i18n="brandMeta">最大文字サイズに自動調整 · 用紙いっぱいに印刷 · ページ分割対応</div>
+            <h1 class="brandname" id="brandName">Max Text Print</h1>
+            <div class="brandtag" data-i18n="brandMeta">横書き・縦書き · ページ分割</div>
           </div>
         </div>
         <div class="top-actions">
-          <button class="lang-button" id="languageButton" type="button" aria-label="Switch language">EN</button>
-          <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-aria-label="help" title="Help">
+          <button class="lang-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
+          <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-aria-label="help" aria-label="使い方と注意事項" title="使い方と注意事項">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
           </button>
         </div>
       </div>
     </header>
 
-    <section class="page-intro" aria-labelledby="heroTitle">
-      <div>
-        <h1 id="heroTitle"><span class="desktop-intro" data-i18n="introTitle">用紙に収まる最大サイズで文字を印刷</span><span class="mobile-intro" data-i18n="mobileIntroTitle">大きな文字で印刷する</span></h1>
-        <p><span class="desktop-intro" data-i18n="introLead">入力した文字を1枚または複数の用紙に分け、各ページを収まる最大サイズへ自動調整して印刷します。</span><span class="mobile-intro" data-i18n="mobileIntroLead">文字を入力すると、用紙に収まる最大サイズへ調整します。</span></p>
-      </div>
+    <div class="page-intro">
+      <p data-i18n="introLead">文字を用紙に収まる最大サイズで印刷できます。</p>
       <div class="local-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
         <span data-i18n="localOnly">完全ローカル処理</span>
       </div>
-    </section>
+    </div>
 
     <main class="shell">
       <div class="left-stack">
         <section class="card" id="inputSection">
           <div class="card-head">
-            <div>
-              <div class="step-title"><span class="step-badge">1</span><span data-i18n="textTitle">文字を入力</span></div>
-              <div class="card-sub" data-i18n="textSub">入力した文字を、選んだページ分割ごとに最大サイズへ自動調整します。</div>
-            </div>
+            <div class="step-title"><span class="step-badge">1</span><span data-i18n="textTitle">文字を入力</span></div>
           </div>
           <div class="card-body">
             <label for="editor" class="sr-only" data-i18n="textLabel">印刷する文字</label>
             <textarea id="editor" class="editor" maxlength="12000" data-i18n-placeholder="placeholder" placeholder="例：本日休業"></textarea>
             <div class="editor-tools">
-              <div class="editor-meta"><span id="charCount">0</span> <span data-i18n="chars">文字</span> · <span id="lineCount">0</span> <span data-i18n="lines">行</span></div>
+              <div class="editor-meta"><span id="charCount">0</span> <span id="charUnit">文字</span> · <span id="lineCount">0</span> <span id="lineUnit">行</span></div>
               <div class="tool-buttons">
                 <button type="button" class="quiet-button" id="sampleButton" data-i18n="sample">サンプル</button>
                 <button type="button" class="quiet-button danger" id="clearButton" data-i18n="clear">クリア</button>
@@ -385,10 +390,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="card-head">
-            <div>
-              <div class="step-title"><span class="step-badge">2</span><span data-i18n="settingsTitle">印刷設定</span></div>
-              <div class="card-sub" data-i18n="settingsSub">通常はそのままでOK。向きや余白を変えると文字サイズも再計算します。</div>
-            </div>
+            <div class="step-title"><span class="step-badge">2</span><span data-i18n="settingsTitle">印刷設定</span></div>
             <button type="button" class="advanced-reset settings-reset" id="resetSettingsButton" data-i18n="resetSettings">初期値に戻す</button>
           </div>
           <div class="card-body" id="settingsBody">
@@ -589,7 +591,12 @@
       </section>
     </main>
 
-    <footer class="app-footer"><span>Max Text Print</span> · MIT License · <span data-i18n="footerNote">文字の印刷はブラウザー内で完結</span></footer>
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div>
+        <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-max-text-print" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+      </div>
+    </footer>
 
     <div class="mobile-bottom">
       <button type="button" class="mobile-print" id="mobilePrintButton" disabled>
@@ -604,9 +611,9 @@
       <span id="appToastMessage"></span><button type="button" id="appToastAction" hidden></button>
     </div>
 
-    <dialog id="helpDialog">
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
       <div class="dialog-head">
-        <h2 data-i18n="helpTitle">使い方と注意事項</h2>
+        <h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2>
         <button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
         </button>
@@ -617,26 +624,62 @@
           <h3>使い方</h3>
           <ol>
             <li>文字を入力すると、最大サイズでプレビューされます。</li>
-            <li>必要ならページ分割・用紙・書体を変更します（最大200ページ）。</li>
-            <li>「印刷する」で印刷。PDFは印刷先で「PDFに保存」を選びます。</li>
+            <li>必要に応じてページ分割・用紙・書体を選びます。200ページを超えるときは入力を分けてください。</li>
+            <li>「印刷する」を押して全ページを確認します。PDFは印刷先で「PDFに保存」を選びます。</li>
           </ol>
           <h3>印刷の注意</h3>
-          <p>印刷画面で用紙・向き・倍率100%・ヘッダー／フッターなしを確認してください。アプリからは完全には指定できません。余白0 mmは端が欠ける場合があります。背景色の印刷には「背景のグラフィック」が必要な場合があります。</p>
+          <p>印刷画面で用紙・向きを合わせ、可能なら倍率100%、ヘッダーとフッターなしにします。余白0 mmでは端が欠けることがあります。行や列が重なるときは行間を広げます。背景色が出ないときは「背景のグラフィック」をオンにします。</p>
           <h3>保存について</h3>
-          <p>入力と設定は端末内で処理し、外部に送信しません。ブラウザに保存できる場合は自動保存されます。共有端末ではご注意ください。クリア・初期化は直後なら元に戻せます。</p>
+          <p>入力と設定は外部に送信しません。ブラウザに保存できる場合は自動保存します。共有端末では使用後にクリアしてください。クリア・初期化は直後なら元に戻せます。</p>
         </div>
         <div data-help-lang="en" hidden>
           <h3>How to use</h3>
           <ol>
-            <li>Enter text to preview its largest fitting size.</li>
-            <li>Adjust page splitting, paper or typeface if needed (up to 200 pages).</li>
-            <li>Select Print. For a PDF, choose “Save as PDF” as the destination.</li>
+            <li>Enter text to preview the largest size that fits.</li>
+            <li>Choose paper, typeface and page splitting. Limit each batch to 200 pages.</li>
+            <li>Select Print for all pages. For a PDF, choose “Save as PDF” if available.</li>
           </ol>
           <h3>Print notes</h3>
-          <p>Check paper, orientation, 100% scale and headers/footers off in the print dialog; the app cannot enforce them. 0 mm margins may clip, and colored backgrounds may require “Background graphics”.</p>
+          <p>Match paper size and orientation. If possible, use 100% scale and turn off headers and footers. Text may be cut off with 0 mm margins. If lines or columns overlap, increase line height. For color, enable “Background graphics” if needed.</p>
           <h3>Storage and privacy</h3>
-          <p>Text and settings are processed locally and not sent to a server. They are autosaved when browser storage is available. Take care on shared devices. Clear and reset can be undone immediately.</p>
+          <p>Text and settings are autosaved locally when possible, not sent to a server. Clear text on shared devices. You can undo a clear or reset immediately.</p>
         </div>
+        <details class="build-details">
+          <summary>
+            <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="buildInfo">アプリ情報</span>
+            <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <dl class="about-list">
+            <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+            <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+          </dl>
+          <details class="license-details">
+            <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+            <pre class="license-text" id="appLicenseText" lang="en">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </details>
+        </details>
         <!-- APP:HELP:END -->
       </div>
     </dialog>
@@ -681,12 +724,14 @@
       const sampleText = { ja:'本日休業', en:'CLOSED TODAY' };
       const translations = {
         ja:{
-          writingMode:'文字の方向',horizontalWriting:'横書き',verticalWriting:'縦書き（右から左）',verticalWritingNote:'縦書きの英数字は標準的な混在表示です。用紙の向きとは別に設定できます。',beforePrinting:'印刷前の確認',printJob:'{count}ページ · {paper} · {orientation} · 余白 {margin} mm',wrapOn:'折り返しON',wrapOff:'折り返しOFF',commonSize:'文字サイズを統一',independentSize:'ページごとに最大化',printControlNote:'印刷画面でも用紙・向き・倍率100%・ヘッダー/フッターOFFを確認してください。アプリから完全には指定できません。',
+          writingMode:'文字の方向',horizontalWriting:'横書き',verticalWriting:'縦書き（右から左）',verticalWritingNote:'縦書きの英数字は標準的な混在表示です。用紙の向きとは別に設定できます。',beforePrinting:'印刷前の確認',printJob:'{pages} · {paper} · {orientation} · 余白 {margin} mm',wrapOn:'折り返しON',wrapOff:'折り返しOFF',commonSize:'文字サイズを統一',independentSize:'ページごとに最大化',printControlNote:'印刷画面でも用紙・向き・倍率100%・ヘッダー/フッターOFFを確認してください。アプリから完全には指定できません。',
           paperSize:'用紙サイズ',autoWrap:'自動折り返し',autoWrapHelp:'OFFにすると、入力した改行だけで折り返します。',uniformFontSize:'全ページの文字サイズを揃える',uniformFontHelp:'すべてのページに収まる最大の共通サイズを使います。',
-          tagline:'用紙に収まる最大サイズで、そのまま印刷',brandMeta:'最大文字サイズに自動調整 · 用紙いっぱいに印刷 · ページ分割対応',introTitle:'用紙に収まる最大サイズで文字を印刷',introLead:'入力した文字を1枚または複数の用紙に分け、各ページを収まる最大サイズへ自動調整して印刷します。',mobileIntroTitle:'大きな文字で印刷する',mobileIntroLead:'文字を入力すると、用紙に収まる最大サイズへ調整します。',mobileSettingsToggle:'用紙・文字の設定',settingsPaperGroup:'用紙',settingsTextGroup:'文字',settingsPlacementGroup:'配置と色',settingsOptionsGroup:'その他',settingsMore:'配置・色・その他の設定',mobileSettingsInfo:'{paper} · {orientation} · 余白 {margin} mm',localOnly:'完全ローカル処理',footerNote:'文字の印刷はブラウザー内で完結',help:'使い方と注意事項',close:'閉じる',
-          textTitle:'文字を入力',textSub:'入力した文字を、選んだページ分割ごとに最大サイズへ自動調整します。',textLabel:'印刷する文字',
-          placeholder:'例：本日休業',chars:'文字',lines:'行',sample:'サンプル',clear:'クリア',pageSplit:'ページ分割',splitSingle:'1ページにまとめる',splitLine:'1行ごと',splitChar:'1文字ごと',pageSplitHelp:'分割した各ページを用紙に合わせます。文字サイズの統一も選べます。',pageCount:'{count}ページ',pageCountOne:'1ページ',pageLimitWarning:'{count}ページになります。一度に作成できるのは{max}ページまでです。分割を減らしてください。',pageNumber:'ページ番号',goPage:'移動',invalidPage:'1〜{count}の整数を入力してください。',prevPage:'前のページ',nextPage:'次のページ',printPagesSummary:'{count}ページをまとめて印刷します',settingsTitle:'印刷設定',
-          settingsSub:'通常はそのままでOK。向きや余白を変えると文字サイズも再計算します。',resetSettings:'初期値に戻す',settingsResetDone:'印刷設定を初期値に戻しました',orientation:'用紙の向き',
+          brandMeta:'横書き・縦書き · ページ分割',introLead:'文字を用紙に収まる最大サイズで印刷できます。',
+          buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',
+          mobileSettingsToggle:'用紙・文字の設定',settingsPaperGroup:'用紙',settingsTextGroup:'文字',settingsPlacementGroup:'配置と色',settingsOptionsGroup:'その他',settingsMore:'配置・色・その他の設定',mobileSettingsInfo:'{paper} · {orientation} · 余白 {margin} mm',localOnly:'完全ローカル処理',help:'使い方と注意事項',close:'閉じる',
+          textTitle:'文字を入力',textLabel:'印刷する文字',
+          placeholder:'例：本日休業',chars:'文字',charOne:'文字',lines:'行',lineOne:'行',sample:'サンプル',clear:'クリア',pageSplit:'ページ分割',splitSingle:'1ページにまとめる',splitLine:'1行ごと',splitChar:'1文字ごと',pageSplitHelp:'分割した各ページを用紙に合わせます。文字サイズの統一も選べます。',pageCount:'{count}ページ',pageCountOne:'1ページ',pageLimitWarning:'{count}ページになります。一度に作成できるのは{max}ページまでです。分割を減らしてください。',pageNumber:'ページ番号',goPage:'移動',invalidPage:'1〜{count}の整数を入力してください。',prevPage:'前のページ',nextPage:'次のページ',printPagesSummary:'{count}ページをまとめて印刷します',settingsTitle:'印刷設定',
+          resetSettings:'初期値に戻す',settingsResetDone:'印刷設定を初期値に戻しました',orientation:'用紙の向き',
           orientationHelp:'自動は大きくなる方を選択',auto:'自動',portrait:'縦',landscape:'横',margin:'余白',customMarginLabel:'余白を指定（mm）',standard:'標準',
           narrow:'狭い',none:'なし',custom:'指定',zeroMarginWarning:'余白なしはプリンターによって用紙端が欠ける場合があります。',
           font:'書体',sans:'ゴシック',serif:'明朝',rounded:'丸ゴシック系',mono:'等幅',meiryo:'メイリオ',yuGothic:'游ゴシック',yuMincho:'游明朝',bizGothic:'BIZ UDPゴシック',fontNote:'端末にない書体は近い書体で表示されます。',bold:'太字',boldHelp:'張り紙ではON推奨',
@@ -701,12 +746,14 @@
           printOpening:'印刷画面を開きます',printOpeningPages:'{count}ページの印刷画面を開きます',closeAria:'閉じる',backgroundNote:'背景色を印刷するには印刷設定の「背景のグラフィック」が必要な場合があります。'
         },
         en:{
-          writingMode:'Writing direction',horizontalWriting:'Horizontal writing',verticalWriting:'Vertical writing (right to left)',verticalWritingNote:'Latin text uses standard mixed orientation in vertical writing. Paper orientation is a separate setting.',beforePrinting:'Before printing',printJob:'{count} pages · {paper} · {orientation} · {margin} mm margin',wrapOn:'Wrapping ON',wrapOff:'Wrapping OFF',commonSize:'Common font size',independentSize:'Maximize each page',printControlNote:'In the print dialog, check paper, orientation, 100% scale, and headers/footers OFF. The app cannot fully control these settings.',
+          writingMode:'Writing direction',horizontalWriting:'Horizontal writing',verticalWriting:'Vertical writing (right to left)',verticalWritingNote:'Latin text uses standard mixed orientation in vertical writing. Paper orientation is a separate setting.',beforePrinting:'Before printing',printJob:'{pages} · {paper} · {orientation} · {margin} mm margin',wrapOn:'Wrapping ON',wrapOff:'Wrapping OFF',commonSize:'Common font size',independentSize:'Maximize each page',printControlNote:'In the print dialog, check paper, orientation, 100% scale, and headers/footers OFF. The app cannot fully control these settings.',
           paperSize:'Paper size',autoWrap:'Automatic wrapping',autoWrapHelp:'When OFF, only your explicit line breaks are used.',uniformFontSize:'Use the same font size on all pages',uniformFontHelp:'Use the largest common size that fits every page.',
-          tagline:'Fit the largest text on paper, then print',brandMeta:'Auto-fit text to max size · Full-page printing · Page splitting',introTitle:'Print text at the largest size that fits your paper',introLead:'Split text across one or more sheets, fit each page to the largest safe size, then print directly from the browser.',mobileIntroTitle:'Print large text',mobileIntroLead:'Type your text and it will fit the largest size on the paper.',mobileSettingsToggle:'Paper and text settings',settingsPaperGroup:'Paper',settingsTextGroup:'Text',settingsPlacementGroup:'Layout and color',settingsOptionsGroup:'More options',settingsMore:'Layout, colors and more',mobileSettingsInfo:'{paper} · {orientation} · {margin} mm margin',localOnly:'Fully local processing',footerNote:'Text printing stays in the browser',help:'How to use & notes',close:'Close',
-          textTitle:'Enter text',textSub:'Text is split using your selected page mode, then each page is fitted to its largest safe size.',textLabel:'Text to print',
-          placeholder:'Example: CLOSED TODAY',chars:'chars',lines:'lines',sample:'Sample',clear:'Clear',pageSplit:'Page splitting',splitSingle:'Keep on one page',splitLine:'Each line',splitChar:'Each character',pageSplitHelp:'Fit each generated page to the paper, with optional common sizing.',pageCount:'{count} pages',pageCountOne:'1 page',pageLimitWarning:'This creates {count} pages. Up to {max} pages can be generated at once. Reduce the split.',pageNumber:'Page number',goPage:'Go',invalidPage:'Enter a whole number from 1 to {count}.',prevPage:'Previous page',nextPage:'Next page',printPagesSummary:'Print all {count} pages',settingsTitle:'Print settings',
-          settingsSub:'The defaults usually work. Orientation and margins immediately recalculate the fitted size.',resetSettings:'Reset to defaults',settingsResetDone:'Print settings reset to defaults',orientation:'Orientation',
+          brandMeta:'Horizontal or vertical text · Page splitting',introLead:'Print text at the largest size that fits your paper.',
+          buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',
+          mobileSettingsToggle:'Paper and text settings',settingsPaperGroup:'Paper',settingsTextGroup:'Text',settingsPlacementGroup:'Layout and color',settingsOptionsGroup:'More options',settingsMore:'Layout, colors and more',mobileSettingsInfo:'{paper} · {orientation} · {margin} mm margin',localOnly:'Fully local processing',help:'How to use & notes',close:'Close',
+          textTitle:'Enter text',textLabel:'Text to print',
+          placeholder:'Example: CLOSED TODAY',chars:'chars',charOne:'char',lines:'lines',lineOne:'line',sample:'Sample',clear:'Clear',pageSplit:'Page splitting',splitSingle:'Keep on one page',splitLine:'Each line',splitChar:'Each character',pageSplitHelp:'Fit each generated page to the paper, with optional common sizing.',pageCount:'{count} pages',pageCountOne:'1 page',pageLimitWarning:'This creates {count} pages. Up to {max} pages can be generated at once. Reduce the split.',pageNumber:'Page number',goPage:'Go',invalidPage:'Enter a whole number from 1 to {count}.',prevPage:'Previous page',nextPage:'Next page',printPagesSummary:'Print all {count} pages',settingsTitle:'Print settings',
+          resetSettings:'Reset to defaults',settingsResetDone:'Print settings reset to defaults',orientation:'Orientation',
           orientationHelp:'Auto chooses the larger result',auto:'Auto',portrait:'Portrait',landscape:'Landscape',margin:'Margin',customMarginLabel:'Custom margin (mm)',standard:'Standard',
           narrow:'Narrow',none:'None',custom:'Custom',zeroMarginWarning:'A 0 mm margin can be clipped by printers that cannot print to the physical edge.',
           font:'Typeface',sans:'Sans serif',serif:'Serif',rounded:'Rounded-style',mono:'Monospace',meiryo:'Meiryo',yuGothic:'Yu Gothic',yuMincho:'Yu Mincho',bizGothic:'BIZ UDPGothic',fontNote:'If a typeface is not installed, the browser uses a similar local fallback.',bold:'Bold',boldHelp:'Recommended for signs',
@@ -849,7 +896,6 @@
         $('#helpButton').setAttribute('title',t('help'));
         $$('[data-help-lang]').forEach(el=>el.hidden=el.dataset.helpLang!==lang);
         document.title=APP_CONFIG.name;
-        $('#versionBadge').textContent=`v${APP_CONFIG.version}`;
         updateSettingReadouts();
         updatePaginationLabels();
         updateFitLabels();
@@ -864,6 +910,8 @@
         const lines=state.text?state.text.split(/\r?\n/).length:0;
         $('#charCount').textContent=new Intl.NumberFormat(getLanguage()).format(chars);
         $('#lineCount').textContent=new Intl.NumberFormat(getLanguage()).format(lines);
+        $('#charUnit').textContent=t(chars===1?'charOne':'chars');
+        $('#lineUnit').textContent=t(lines===1?'lineOne':'lines');
         $('#sampleButton').disabled=!!state.text;
         $('#clearButton').disabled=!state.text;
       }
@@ -898,11 +946,16 @@
         $('#letterSpacingValue').textContent=`${Number(state.letterSpacing).toFixed(2)} em`;
         $('#zeroMarginWarning').classList.toggle('show',marginMm()===0);
       }
-      function styleTextNode(el,fontPt){
+      function styleTextNode(el,fontPt,extraBlock=0){
         // Font glyph bounds can extend beyond line boxes, especially with tight leading.
         // Apply the same proportional gutter to measurement and actual paper text.
         const gutter=Math.max(0,Number(state.outline)||0)+1;
         el.style.padding=`calc(0.2em + ${gutter}px)`;
+        // A vertical fallback glyph can paint beyond its DOM Range. Keep the
+        // full-em outer clearance when columns are tighter, without altering
+        // the requested spacing between them.
+        const halfLeading=state.writingMode==='vertical-rl'?Math.max(0,1-state.lineHeight)/2:0;
+        el.style.paddingBlock=extraBlock||halfLeading?`calc(${0.2+halfLeading}em + ${gutter+extraBlock}px)`:'';
         // Centered text includes trailing letter-spacing in its advance width.
         // Shift the inline content area by half that spacing so the visible glyphs
         // remain centered. Use the same logical padding for fit measurement and print.
@@ -929,33 +982,48 @@
         measureBox.textContent=text;
         styleTextNode(measureBox,fontPt);
       }
-      function fitsAt(text,fontPt,orientation){
-        prepareMeasure(text,orientation,fontPt);
-        if(measureBox.scrollWidth>measureBox.clientWidth || measureBox.scrollHeight>measureBox.clientHeight) return false;
-        // scroll extents cover layout overflow, not every font's glyph/line bounds.
-        // Check all four sides as vertical writing and alignment change overflow direction.
+      function measureFit(text,size,orientation){
+        prepareMeasure(text,orientation,size);
+        const fit={size,valid:false,extraBlock:0};
+        const overflow=()=>measureBox.scrollWidth>measureBox.clientWidth || measureBox.scrollHeight>measureBox.clientHeight;
+        if(overflow()) return fit;
+
         const range=document.createRange();
         range.selectNodeContents(measureBox);
-        const textBounds=range.getBoundingClientRect(),box=measureBox.getBoundingClientRect();
-        const stroke=Math.max(0,Number(state.outline)||0)/2;
-        return textBounds.left-stroke>=box.left && textBounds.right+stroke<=box.right && textBounds.top-stroke>=box.top && textBounds.bottom+stroke<=box.bottom;
+        const box=measureBox.getBoundingClientRect(),stroke=Math.max(0,Number(state.outline)||0)/2;
+        let bounds=range.getBoundingClientRect();
+        // A fallback face can extend above the first line (or right of the
+        // first vertical column) even at 0.5 pt. Inset both block edges by
+        // the measured shortfall, keeping the alignment and all safety checks.
+        const overhang=(state.writingMode==='vertical-rl'?bounds.right-box.right:box.top-bounds.top)+stroke;
+        if(overhang>0){
+          fit.extraBlock=Math.ceil(overhang);
+          styleTextNode(measureBox,size,fit.extraBlock);
+          if(overflow()) return fit;
+          bounds=range.getBoundingClientRect();
+        }
+        fit.valid=bounds.left-stroke>=box.left && bounds.right+stroke<=box.right &&
+          bounds.top-stroke>=box.top && bounds.bottom+stroke<=box.bottom;
+        return fit;
       }
       function maxFontForText(text,orientation){
         if(!text.trim()) return {size:0,valid:false};
-        if(!fitsAt(text,0.5,orientation)) return {size:0.5,valid:false};
+        const minimum=measureFit(text,0.5,orientation);
+        if(!minimum.valid) return minimum;
         let lo=.5,hi=1200;
         // Fourteen rounds are enough to safely resolve the final 0.5 pt step over this range.
         for(let i=0;i<14;i++){
           const mid=(lo+hi)/2;
-          if(fitsAt(text,mid,orientation)) lo=mid; else hi=mid;
+          if(measureFit(text,mid,orientation).valid) lo=mid; else hi=mid;
         }
-        return {size:Math.floor(lo*2)/2,valid:true};
+        // Padding depends on the actual font size, including shared sizes.
+        return measureFit(text,Math.floor(lo*2)/2,orientation);
       }
       function evaluateOrientation(texts,orientation){
         let fits=texts.map(text=>maxFontForText(text,orientation));
         if(state.uniformFontSize && fits.length){
           const size=Math.min(...fits.map(fit=>fit.size));
-          fits=fits.map(fit=>({...fit,size}));
+          fits=fits.map((fit,index)=>fit.size===size?fit:measureFit(texts[index],size,orientation));
         }
         return {
           orientation,
@@ -999,7 +1067,7 @@
         textEl.style.flexShrink='0';
         textEl.style.color=state.textColor;
         textEl.textContent=text;
-        styleTextNode(textEl,fit?.size||12);
+        styleTextNode(textEl,fit?.size||12,fit?.extraBlock);
         content.appendChild(textEl);
         el.appendChild(content);
         return el;
@@ -1040,9 +1108,12 @@
         const scale=Math.max(.05,Math.min(1,(paperStage.clientWidth-38)/w,(paperStage.clientHeight-48)/h));
         paper.style.transform=`translateX(-50%) scale(${scale})`;
       }
+      function pageCountLabel(count){
+        return count===1?t('pageCountOne'):t('pageCount',{count});
+      }
       function updatePaginationLabels(){
         const count=pageTexts.length;
-        $('#pageCountSummary').textContent=count===1?t('pageCountOne'):t('pageCount',{count});
+        $('#pageCountSummary').textContent=pageCountLabel(count);
         const warning=$('#pageLimitWarning');
         warning.textContent=pageLimitExceeded?t('pageLimitWarning',{count,max:MAX_PAGES}):'';
         warning.classList.toggle('show',pageLimitExceeded);
@@ -1054,12 +1125,12 @@
         $('#goPageButton').disabled=count<=1;
         $('#pageJumpTotal').textContent=`/ ${count}`;
         setPageJumpError(false);
-        $('#pagePrintSummary').textContent=count>1?t('printPagesSummary',{count}):'';
+        $('#pagePrintSummary').textContent=fitValid && count>1?t('printPagesSummary',{count}):'';
         prevPageButton.disabled=currentPageIndex<=0;
         nextPageButton.disabled=currentPageIndex>=count-1;
       }
       function updatePrintSummary(){
-        $('#printJobSummary').textContent=t('printJob',{count:pageTexts.length,paper:state.paperSize,orientation:t(currentOrientation==='portrait'?'portraitShort':'landscapeShort'),margin:marginMm()});
+        $('#printJobSummary').textContent=t('printJob',{pages:pageCountLabel(pageTexts.length),paper:state.paperSize,orientation:t(currentOrientation==='portrait'?'portraitShort':'landscapeShort'),margin:marginMm()});
         $('#printSettingsSummary').textContent=[t(state.writingMode==='vertical-rl'?'verticalWriting':'horizontalWriting'),t(state.autoWrap?'wrapOn':'wrapOff'),t(state.uniformFontSize?'commonSize':'independentSize')].join(' · ');
         $('#printEdgeWarning').classList.toggle('show',marginMm()===0);
         $('#printBackgroundWarning').classList.toggle('show',String(state.backgroundColor||'#ffffff').toLowerCase()!=='#ffffff');
@@ -1243,9 +1314,22 @@
       $$('#marginGroup button').forEach(b=>b.addEventListener('click',()=>updateState(()=>{
         state.marginPreset=b.dataset.value;setPressed('marginGroup',state.marginPreset);$('#customMarginRow').hidden=state.marginPreset!=='custom';
       })));
-      $('#customMargin').addEventListener('change',()=>updateState(()=>{
-        const v=Math.max(0,Math.min(40,Number($('#customMargin').value)||0));state.customMargin=v;$('#customMargin').value=v;
-      }));
+      const customMargin=$('#customMargin');
+      function syncCustomMargin(commit=false){
+        let value=Number(customMargin.value);
+        if(commit){
+          value=Math.max(0,Math.min(40,value||0));
+          customMargin.value=value;
+        }else if(customMargin.value==='' || !Number.isFinite(value) || value<0 || value>40){
+          return;
+        }
+        // Native printing need not blur the field. On blur, avoid disabling Print
+        // again between pointer-down and click if the fit is already current.
+        if(value!==state.customMargin) updateState(()=>state.customMargin=value);
+      }
+      customMargin.addEventListener('input',event=>{if(!event.isComposing) syncCustomMargin();});
+      customMargin.addEventListener('compositionend',()=>syncCustomMargin());
+      customMargin.addEventListener('change',()=>syncCustomMargin(true));
       $('#writingMode').addEventListener('change',()=>updateState(()=>state.writingMode=$('#writingMode').value));
       $('#paperSize').addEventListener('change',()=>updateState(()=>state.paperSize=$('#paperSize').value));
       $('#autoWrapToggle').addEventListener('change',()=>updateState(()=>state.autoWrap=$('#autoWrapToggle').checked));
@@ -1300,12 +1384,13 @@
       });
 
       $('#languageButton').addEventListener('click',()=>{
-        state.language=getLanguage()==='ja'?'en':'ja';save();applyLanguage();scheduleFit({outputChanged:false});
+        state.language=getLanguage()==='ja'?'en':'ja';save();applyLanguage();updateCounts();scheduleFit({outputChanged:false});
       });
       const helpDialog=$('#helpDialog');
       $('#helpButton').addEventListener('click',()=>helpDialog.showModal());
       $('#closeHelpButton').addEventListener('click',()=>helpDialog.close());
       helpDialog.addEventListener('click',event=>{
+        if(event.target!==helpDialog) return;
         const r=helpDialog.getBoundingClientRect();
         if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) helpDialog.close();
       });
@@ -1363,6 +1448,11 @@
       window.addEventListener('afterprint',()=>requestAnimationFrame(updatePreviewScale));
       window.addEventListener('resize',updatePreviewScale);
       if('ResizeObserver' in window) new ResizeObserver(updatePreviewScale).observe(paperStage);
+
+      $('#footerVersion').textContent='v'+APP_CONFIG.version;
+      $('#buildVersion').textContent=APP_CONFIG.version;
+      const buildDate=new Date(BUILD_MANIFEST.generatedAtUtc||'');
+      $('#builtAt').textContent=Number.isFinite(buildDate.getTime())?buildDate.toISOString().slice(0,16).replace('T',' ')+' UTC':'—';
 
       safeRead();
       syncControlsFromState();

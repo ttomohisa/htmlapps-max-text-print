@@ -71,4 +71,30 @@ for(const target of targets) for(const language of ['ja','en']) {
  test(`${label}: queued printing cancels after changing writing direction`,()=>{
   const app=boot(file,language);let prints=0;app.window.print=()=>prints++;app.type('hello');app.fit();app.el('printButton').click();change(app,'writingMode','vertical-rl');app.flushFrames();assert.equal(prints,0);
  });
+ test(label+': CJK overhang gets the same extra block padding in measurement and output',()=>{
+  const app=boot(file,language),m=app.el('measureBox');
+  // Simulate a fallback face whose glyph bounds cross the start of the line box
+  // even at 0.5 pt. A larger block inset helps, but must not bypass size checks.
+  let obstruct=false;
+  app.document.createRange=()=>({
+   selectNodeContents(){},
+   getBoundingClientRect(){
+    const box=m.getBoundingClientRect(),v=m.style.writingMode==='vertical-rl';
+    const overhang=m.style.paddingBlock&&!obstruct?0:parseFloat(m.style.fontSize)*.1+.01;
+    return {...box,top:box.top-(v?0:overhang),right:box.right+(v?overhang:0)};
+   }
+  });
+  Object.defineProperty(m,'scrollHeight',{get(){return m.style.paddingBlock&&parseFloat(m.style.fontSize)>100?200:100;}});
+  app.type('本日休業');app.fit();
+  for(const writing of ['horizontal-tb','vertical-rl']){
+   change(app,'writingMode',writing);
+   const text=app.el('pagesContainer').children[0].children[0].children[0];
+   assert.equal(app.el('printButton').disabled,false);
+   assert.ok(parseFloat(text.style.fontSize)>90&&parseFloat(text.style.fontSize)<=100);
+   assert.ok(text.style.paddingBlock);
+   assert.equal(text.style.paddingBlock,m.style.paddingBlock);
+  }
+  obstruct=true;app.window.dispatch('beforeprint');
+  assert.equal(app.el('printButton').disabled,true,'unresolved overflow must still block printing');
+ });
 }
