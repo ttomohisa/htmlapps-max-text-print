@@ -624,25 +624,25 @@
           <h3>使い方</h3>
           <ol>
             <li>文字を入力すると、最大サイズでプレビューされます。</li>
-            <li>必要ならページ分割・用紙・書体を変更します（最大200ページ）。</li>
-            <li>「印刷する」で印刷。PDFは印刷先で「PDFに保存」を選びます。</li>
+            <li>必要に応じてページ分割・用紙・書体を選びます。200ページを超えるときは入力を分けてください。</li>
+            <li>「印刷する」を押して全ページを確認します。PDFは印刷先で「PDFに保存」を選びます。</li>
           </ol>
           <h3>印刷の注意</h3>
-          <p>印刷画面で用紙・向き・倍率100%・ヘッダー／フッターなしを確認してください。アプリからは完全には指定できません。余白0 mmは端が欠ける場合があります。背景色の印刷には「背景のグラフィック」が必要な場合があります。</p>
+          <p>印刷画面で用紙・向きを合わせ、可能なら倍率100%、ヘッダーとフッターなしにします。余白0 mmでは端が欠けることがあります。行や列が重なるときは行間を広げます。背景色が出ないときは「背景のグラフィック」をオンにします。</p>
           <h3>保存について</h3>
-          <p>入力と設定は端末内で処理し、外部に送信しません。ブラウザに保存できる場合は自動保存されます。共有端末ではご注意ください。クリア・初期化は直後なら元に戻せます。</p>
+          <p>入力と設定は外部に送信しません。ブラウザに保存できる場合は自動保存します。共有端末では使用後にクリアしてください。クリア・初期化は直後なら元に戻せます。</p>
         </div>
         <div data-help-lang="en" hidden>
           <h3>How to use</h3>
           <ol>
-            <li>Enter text to preview its largest fitting size.</li>
-            <li>Adjust page splitting, paper or typeface if needed (up to 200 pages).</li>
-            <li>Select Print. For a PDF, choose “Save as PDF” as the destination.</li>
+            <li>Enter text to preview the largest size that fits.</li>
+            <li>Choose paper, typeface and page splitting. Limit each batch to 200 pages.</li>
+            <li>Select Print for all pages. For a PDF, choose “Save as PDF” if available.</li>
           </ol>
           <h3>Print notes</h3>
-          <p>Check paper, orientation, 100% scale and headers/footers off in the print dialog; the app cannot enforce them. 0 mm margins may clip, and colored backgrounds may require “Background graphics”.</p>
+          <p>Match paper size and orientation. If possible, use 100% scale and turn off headers and footers. Text may be cut off with 0 mm margins. If lines or columns overlap, increase line height. For color, enable “Background graphics” if needed.</p>
           <h3>Storage and privacy</h3>
-          <p>Text and settings are processed locally and not sent to a server. They are autosaved when browser storage is available. Take care on shared devices. Clear and reset can be undone immediately.</p>
+          <p>Text and settings are autosaved locally when possible, not sent to a server. Clear text on shared devices. You can undo a clear or reset immediately.</p>
         </div>
         <details class="build-details">
           <summary>
@@ -951,7 +951,11 @@ SOFTWARE.</pre>
         // Apply the same proportional gutter to measurement and actual paper text.
         const gutter=Math.max(0,Number(state.outline)||0)+1;
         el.style.padding=`calc(0.2em + ${gutter}px)`;
-        el.style.paddingBlock=extraBlock?`calc(0.2em + ${gutter+extraBlock}px)`:'';
+        // A vertical fallback glyph can paint beyond its DOM Range. Keep the
+        // full-em outer clearance when columns are tighter, without altering
+        // the requested spacing between them.
+        const halfLeading=state.writingMode==='vertical-rl'?Math.max(0,1-state.lineHeight)/2:0;
+        el.style.paddingBlock=extraBlock||halfLeading?`calc(${0.2+halfLeading}em + ${gutter+extraBlock}px)`:'';
         // Centered text includes trailing letter-spacing in its advance width.
         // Shift the inline content area by half that spacing so the visible glyphs
         // remain centered. Use the same logical padding for fit measurement and print.
@@ -1121,7 +1125,7 @@ SOFTWARE.</pre>
         $('#goPageButton').disabled=count<=1;
         $('#pageJumpTotal').textContent=`/ ${count}`;
         setPageJumpError(false);
-        $('#pagePrintSummary').textContent=count>1?t('printPagesSummary',{count}):'';
+        $('#pagePrintSummary').textContent=fitValid && count>1?t('printPagesSummary',{count}):'';
         prevPageButton.disabled=currentPageIndex<=0;
         nextPageButton.disabled=currentPageIndex>=count-1;
       }

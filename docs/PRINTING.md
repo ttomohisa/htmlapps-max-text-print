@@ -23,6 +23,8 @@ A3 is 297 × 420 mm, A5 is 148 × 210 mm and Letter is 215.9 × 279.4 mm. Landsc
 - **Each line** uses one page per non-empty line, trimming leading and trailing whitespace.
 - **Each character** skips whitespace and groups graphemes when `Intl.Segmenter` is available. Otherwise, it splits by Unicode code point.
 
-The app's Print button supports up to 200 pages per job. Each page gets its own maximum size by default. Common sizing uses the smallest of those maxima so every page fits. Auto orientation compares portrait and landscape using the selected sizing rule.
+For more than **200 pages**, split the input into batches. The app disables **Print** but still lets you preview individual pages. The browser’s print shortcut (Ctrl+P or Cmd+P) bypasses the disabled button and may print just the page on screen.
 
-Vertical writing uses right-to-left columns and mixed orientation for Latin text. It is independent of the paper orientation. Preview and print use the same page elements and styles, but local fonts can change line breaks and fitted sizes across devices.
+Each page gets its own maximum size by default. Common sizing uses the smallest of those maxima so every page fits. Auto orientation compares portrait and landscape using the selected sizing rule.
+
+Vertical writing uses right-to-left columns and mixed orientation for Latin text. It is independent of the paper orientation. Preview and print use the same page elements and styles, but local fonts can change line breaks and fitted sizes across devices. Tight line spacing can make neighboring lines or columns touch. Increase **Line height** under **Advanced settings** and check the result in the print dialog.

@@ -9,14 +9,16 @@ Max Text Print is a dependency-free single-page application whose editable sourc
 Before fitting, the input is converted into one or more page strings according to the selected mode:
 
 - Keep on one page: the complete input stays together.
-- Each line: every non-empty line becomes one page.
+- Each line: trim both ends of each line, then use one page per non-empty line.
 - Each character: every non-whitespace grapheme becomes one page. `Intl.Segmenter` is used when available, with Unicode code-point splitting as a fallback.
 
-A maximum of 200 generated pages is enforced before printing. Older saved selections of the removed blank-line mode are migrated to the single-page option.
+The app’s Print buttons allow up to 200 pages. Above this limit the page count and navigation remain available, but the DOM contains only the current preview sheet. The browser’s own print command can therefore output that sheet alone. The navigation bar only announces all-page printing for a valid multi-page job. Older saved selections of the removed blank-line mode are migrated to the single-page option.
 
 ## Fitting algorithm
 
-Each generated page is measured independently in an off-screen measurement box using the same font family, weight, line height, letter spacing, wrapping rules, and safe-area dimensions as the visible paper. The app binary-searches from 0.5 to 1200 pt and rounds the result down to 0.5 pt. Shared 0.2 em plus outline/1 px padding reserves room for font overhang; scroll extents and four-sided DOM Range bounds must both fit. If the first line or vertical column still extends past its starting edge (for example, Japanese fallback fonts in Firefox), the measured shortfall is added to both block edges. The app rechecks scroll extents and all four bounds, and carries the same correction into preview and print. Final rounded and common sizes use their own measurements.
+Each generated page is measured independently in an off-screen measurement box using the same font family, weight, line height, letter spacing, wrapping rules, and safe-area dimensions as the visible paper. The app binary-searches from 0.5 to 1200 pt and rounds the result down to 0.5 pt. Padding of 0.2 em plus the outline width and 1 px reserves room for font overhang; scroll extents and four-sided DOM Range bounds must both fit. If the first line or vertical column still extends past its starting edge (for example, Japanese fallback fonts in Firefox), the measured shortfall is added to both block edges. The app rechecks scroll extents and all four bounds, and carries the same correction into preview and print. Final rounded and common sizes use their own measurements.
+
+With vertical writing and a line height below 1, a glyph can paint beyond its measured range. The app adds half the difference from 1 em to each outer block edge during measurement, preview and print. This does not increase the gap between columns.
 
 For a fixed orientation, every page receives its own maximum size by default. With common sizing enabled, the minimum of these maxima is used for all pages, and Auto compares the resulting common sizes. In Auto orientation, portrait and landscape are evaluated for the full page set and one shared orientation is selected for the whole print job. Mixed portrait/landscape output is intentionally not generated.
 

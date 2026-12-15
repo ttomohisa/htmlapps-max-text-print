@@ -22,13 +22,13 @@ Print a sign at the largest text size that fits your paper. You can fit a whole 
 ## How to print on A4
 
 1. Enter your text. For three signs, type `ENTRY`, `CHECK-IN` and `EXIT` on separate lines.
-2. Under **Page splitting**, choose **Each line** for one sheet per non-empty line. **Keep on one page** fits the entire notice on one sheet. **Each character** skips whitespace and prints one character per sheet.
+2. Under **Page splitting**, choose **Each line** for one sheet per non-empty line. Leading and trailing spaces are removed. **Keep on one page** fits the entire notice on one sheet. **Each character** skips whitespace and prints one character per sheet.
 3. Check that the paper size is **A4**. The default orientation is **Auto** and the margin is **10 mm**. To keep each sign on a single line as shown above, turn off **Automatic wrapping**.
 4. Use the arrows to preview each page. To jump to a particular page, enter its number and choose **Go** or press Enter.
 5. Choose **Print**. The browser receives **all pages in order**, not just the one on screen. Select your printer, or **Save as PDF** if available.
 6. Match the paper size and orientation to the preview. Where available, set the scale to **100%**, turn off headers and footers and check the page count before printing.
 
-On desktop, the preview sits beside the editor and settings. On a phone, scroll down from the editor to the preview and use **Print** at the bottom. Expand **Paper and text settings** to change the paper or typeface, then **Layout, colors and more** for alignment, colors, wrapping and common sizing. Under the preview, **Before printing** shows the details. Warnings for a zero margin or colored background remain visible even when it is closed.
+On desktop, the preview sits beside the editor and settings. On a phone, scroll down from the editor to the preview and use **Print** at the bottom. If the button disappears while typing, close the keyboard. Expand **Paper and text settings** to change the paper or typeface, then **Layout, colors and more** for alignment, colors, wrapping and common sizing. **Before printing** appears above the sheet on desktop and below it on a phone. Warnings for a zero margin or colored background remain visible even when it is closed.
 
 Use the upper-right **?** for **How to use & notes**. Expand **About this app** at the end for the version, full MIT license and the time this HTML file was built (UTC).
 
@@ -37,7 +37,8 @@ Use the upper-right **?** for **How to use & notes**. Expand **About this app** 
 - Outside text and settings fields, use `←` / `→` to navigate between pages when Help is closed. This does not change what prints.
 - **Clear** offers **Undo** for five seconds. Typing, pasting, starting text composition or seeing a new notification ends that option.
 - **Reset to defaults** restores the print settings, including page splitting, without clearing your text. The reset under **Advanced settings** affects only line height, letter spacing and outline. Both offer **Undo**.
-- **Print** is disabled for empty text, while the app recalculates, when a page cannot fit or when the job exceeds 200 pages. If you change the text or print settings before the dialog opens, choose **Print** again after the preview updates.
+- **Print** is disabled for empty text, while the app recalculates, or when a page cannot fit. If you change the text or print settings before the dialog opens, choose **Print** again after the preview updates.
+- **Limit each print job to 200 pages.** Above this limit, the browser’s print command may print only the page on screen. Split the input into batches and use the app’s **Print** button.
 
 ## Privacy and local storage
 
@@ -51,13 +52,18 @@ Use a desktop or mobile browser with printing support. Available printers, PDF d
 
 - **Margins:** Choose 10 mm, 5 mm, 0 mm or **Custom** (0 to 40 mm). A valid custom value updates the preview and print layout without leaving the field. On A4 portrait, a 10 mm margin leaves a 190 × 277 mm area for the text. Letter shapes, alignment and extra clearance can leave more than 10 mm between the ink and the edge. Check for added margins or scaling in the print dialog if the text looks smaller than expected.
 - **Edges and color:** A 0 mm margin does not enable borderless printing. A printer may clip the edges. For colored backgrounds, enable **Background graphics** if needed.
-- **Fonts and characters:** The app uses installed fonts. Local substitutions can change wrapping and text size. Without `Intl.Segmenter`, **Each character** splits by Unicode code point, which can break up some emoji and combining characters.
+- **Fonts and characters:** The app uses installed fonts. Local substitutions can change wrapping and text size. If lines or vertical columns overlap, increase **Line height** under **Advanced settings**. Without `Intl.Segmenter`, **Each character** splits by Unicode code point, which can break up some emoji and combining characters.
 
 See [Printing behavior and limitations](docs/PRINTING.md).
 
 ## Offline use
 
-Open the standalone HTML file in your browser. No local web server or internet connection is required. In a source checkout, open `max-text-print.html` or run `build-standalone.bat` on Windows to generate `dist/index.html`. The smaller `dist/index.self-extract.html` requires `DecompressionStream`; use the regular HTML if your browser does not support it.
+No local web server or internet connection is required.
+
+- **GitHub Release:** Open `htmlapps-max-text-print-v<version>.html` in a browser. You can download the HTML on its own or extract it from the release ZIP.
+- **Source checkout:** Open `max-text-print.html` or run `build-standalone.bat` on Windows to generate `dist/index.html`.
+
+The smaller self-extracting file (`.self-extract.html`) requires `DecompressionStream`. If it does not open, use the regular HTML.
 
 ## Publish with GitHub Pages
 

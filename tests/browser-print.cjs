@@ -271,6 +271,21 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
  const verticalCenteredDocument=await PDFDocument.load(verticalCenteredPdf);
  check(verticalCenteredDocument.getPageCount()===1,'vertical letter spacing still prints one page',verticalCenteredDocument.getPageCount());
  await page.emulateMedia({media:'screen'});
+ // A fallback glyph may paint outside its DOM Range. Compare the same
+ // print-media sheet with and without the inner clip, not just its line boxes.
+ await page.locator('#letterSpacing').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ for(const leading of ['0.85','0.90']){
+  await page.locator('#lineHeight').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},leading);await ready();
+  await page.emulateMedia({media:'print'});
+  const sheet=page.locator('.paper'),content=sheet.locator('.paper-content');
+  const guarded=await content.evaluate(el=>getComputedStyle(el).overflow==='hidden');
+  const clipped=await sheet.screenshot();
+  await content.evaluate(el=>{el.style.overflow='visible';});
+  const full=await sheet.screenshot();
+  await content.evaluate(el=>{el.style.overflow='';});
+  check(guarded&&clipped.equals(full),`vertical monospace CJK ink fits at line height ${leading}`);
+  await page.emulateMedia({media:'screen'});
+ }
  await setting('writingMode','horizontal-tb');
  await page.locator('#pageSplitGroup [data-value="line"]').click();
  await page.locator('#uniformFontToggle').check();await ready();

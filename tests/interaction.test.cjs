@@ -189,6 +189,23 @@ for(const target of targets)for(const language of ['ja','en']){
     const input=app.el('pageNumber');assert.ok(input,'page number input exists');input.value=value;input.dispatch('input');
     return enter?input.dispatch('keydown',{key:'Enter'}):app.el('goPageButton').click();
   };
+  test(`${label}: the all-pages print summary appears only for printable jobs`,()=>{
+    const app=withPages(3),summary=app.el('pagePrintSummary');
+    assert.match(summary.textContent,/3/);
+    app.type([...pages,'Page 201'].join('\n'));app.fit();
+    assert.equal(summary.textContent,'');
+    jump(app,'201');
+    assert.match(app.el('pageLimitWarning').textContent,/201/);
+    assert.equal(summary.textContent,'');
+    const box=app.el('measureBox');
+    box.scrollHeight=box.clientHeight+1;
+    app.type('A\nB');app.fit();
+    assert.ok(app.el('printButton').disabled);
+    assert.equal(summary.textContent,'');
+    box.scrollHeight=box.clientHeight;
+    app.type(pages.join('\n'));app.fit();
+    assert.match(summary.textContent,/200/);
+  });
   test(`${label}: direct page jump selects 180 and 200 without changing all-page output`,()=>{
     const app=withPages(200),before=JSON.stringify(app.saved()),papers=app.el('pagesContainer').children;
     jump(app,'180');assert.equal(app.el('pageNavStatus').textContent,'180 / 200');assert.equal(app.el('pageNumber').value,'180');
