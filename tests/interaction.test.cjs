@@ -1,3 +1,18 @@
+function expandAboutSource() {
+  const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
+    "$s=& ./scripts/expand-app-info.ps1 -Template $t;" +
+    "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
+  const bytes = require('node:child_process').execFileSync('pwsh', ['-NoProfile','-Command',script],
+    {cwd: root, encoding:'utf8', maxBuffer: 12 * 1024 * 1024});
+  return Buffer.from(bytes, 'base64').toString('utf8');
+}
+
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-max-text-print)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -362,7 +377,7 @@ test('English unit labels follow the current counts after typing, splitting, and
   }
 });
 if(targets.length>1)test('source and every release share the same runtime and help content',()=>{
-  const stable=file=>loadHtml(path.resolve(root,file)).replace(/\r\n/g,'\n').replace(/const APP_CONFIG = .*?;/,'const APP_CONFIG = {};').replace(/const BUILD_MANIFEST = .*?;/,'const BUILD_MANIFEST = {};').replace(/const EMBEDDED_ASSET_BUNDLE = .*?;/,'const EMBEDDED_ASSET_BUNDLE = {};');
+  const stable=file=>normalizeAboutBuild(file==='src/index.template.html'?expandAboutSource():loadHtml(path.resolve(root,file))).replace(/\r\n/g,'\n').replace(/const APP_CONFIG = .*?;/,'const APP_CONFIG = {};').replace(/const BUILD_MANIFEST = .*?;/,'const BUILD_MANIFEST = {};').replace(/const EMBEDDED_ASSET_BUNDLE = .*?;/,'const EMBEDDED_ASSET_BUNDLE = {};');
   const parts=file=>{const h=stable(file);return [h.slice(h.indexOf('<!-- APP:HELP:BEGIN -->'),h.indexOf('<!-- APP:HELP:END -->')),h.slice(h.indexOf('<script>'),h.lastIndexOf('</script>'))];};
   for(const file of targets.slice(1))assert.deepEqual(parts(file),parts(targets[0]),file);
 });
