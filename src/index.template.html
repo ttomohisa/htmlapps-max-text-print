@@ -1474,6 +1474,13 @@ SOFTWARE.</pre>
         applySettings(Object.fromEntries(keys.map(key=>[key,defaultState[key]])));
         showResetUndo(t('advancedResetDone'),before);
       });
+      // Some browsers skip scroll-margin if the button is already inside the viewport.
+      printButton.addEventListener('focus',()=>requestAnimationFrame(()=>{
+        if(!printButton.matches(':focus-visible'))return;
+        const top=printButton.getBoundingClientRect().top;
+        const clearTop=$('.topbar').getBoundingClientRect().bottom+8;
+        if(top<clearTop)window.scrollBy({top:Math.floor(top-clearTop),behavior:'instant'});
+      }));
       printButton.addEventListener('click',openPrint);
       mobilePrintButton.addEventListener('click',openPrint);
       prevPageButton.addEventListener('click',()=>showPage(currentPageIndex-1));
