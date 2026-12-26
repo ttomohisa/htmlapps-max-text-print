@@ -25,7 +25,7 @@ Print a sign at the largest text size that fits your paper. You can fit a whole 
 2. Under **Page splitting**, choose **Each line** for one sheet per non-empty line. Leading and trailing spaces are removed. **Keep on one page** fits the entire notice on one sheet. **Each character** skips whitespace and prints one character per sheet.
 3. Check that the paper size is **A4**. The default orientation is **Auto** and the margin is **10 mm**. To keep each sign on a single line as shown above, turn off **Automatic wrapping**.
 4. Use the arrows to preview each page. To jump to a particular page, enter its number and choose **Go** or press Enter.
-5. Choose **Print**. The browser receives **all pages in order**, not just the one on screen. Select your printer, or **Save as PDF** if available.
+5. Click **Print** or use Tab to move to **Print** and press Enter. The browser receives **all pages in order**. Select your printer, or **Save as PDF** if available.
 6. Match the paper size and orientation to the preview. Where available, set the scale to **100%**, turn off headers and footers and check the page count before printing.
 
 On desktop, the preview sits beside the editor and settings. On a phone, scroll down from the editor to the preview and use **Print** at the bottom. If the button disappears while typing, close the keyboard. Expand **Paper and text settings** to change the paper or typeface, then **Layout, colors and more** for alignment, colors, wrapping and common sizing. **Before printing** appears above the sheet on desktop and below it on a phone. Warnings for a zero margin or colored background remain visible even when it is closed.

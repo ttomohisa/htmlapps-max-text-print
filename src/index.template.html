@@ -102,7 +102,9 @@
     .page-split-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
     .page-split-segmented{grid-auto-flow:unset;grid-template-columns:repeat(3,minmax(0,1fr))}
     .page-split-note{margin-top:7px;color:var(--muted);font-size:11px;line-height:1.5}
-    .preview-card{position:sticky;top:90px;overflow:hidden}
+    .preview-card{--preview-top:90px;position:sticky;top:var(--preview-top);overflow:hidden}
+    /* The preview can leave its sticky position at the end of the settings column. */
+    #printButton{scroll-margin-top:var(--preview-top)}
     .preview-toolbar{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff}
     .preview-heading{font-weight:760}
     .fit-chip{margin-left:2px;display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:12px;color:#46524e}
@@ -711,8 +713,8 @@
           <h3>使い方</h3>
           <ol>
             <li>文字を入力すると、最大サイズでプレビューされます。</li>
-            <li>必要に応じてページ分割・用紙・書体を選びます。200ページを超えるときは入力を分けてください。</li>
-            <li>「印刷する」を押して全ページを確認します。PDFは印刷先で「PDFに保存」を選びます。</li>
+            <li>ページ分割・用紙・書体を選びます。200ページを超えるときは入力を分けてください。</li>
+            <li>「印刷する」を選びます（Tabで移動、Enterで決定）。PDFは印刷先で「PDFに保存」を選びます。</li>
           </ol>
           <h3>印刷の注意</h3>
           <p>印刷画面で用紙・向きを合わせ、可能なら倍率100%、ヘッダーとフッターなしにします。余白0 mmでは端が欠けることがあります。行や列が重なるときは行間を広げます。背景色が出ないときは「背景のグラフィック」をオンにします。</p>
@@ -724,7 +726,7 @@
           <ol>
             <li>Enter text to preview the largest size that fits.</li>
             <li>Choose paper, typeface and page splitting. Limit each batch to 200 pages.</li>
-            <li>Select Print for all pages. For a PDF, choose “Save as PDF” if available.</li>
+            <li>Select Print (Tab, then Enter). For a PDF, choose “Save as PDF” if available.</li>
           </ol>
           <h3>Print notes</h3>
           <p>Match paper size and orientation. If possible, use 100% scale and turn off headers and footers. Text may be cut off with 0 mm margins. If lines or columns overlap, increase line height. For color, enable “Background graphics” if needed.</p>
@@ -1472,6 +1474,13 @@ SOFTWARE.</pre>
         applySettings(Object.fromEntries(keys.map(key=>[key,defaultState[key]])));
         showResetUndo(t('advancedResetDone'),before);
       });
+      // Some browsers skip scroll-margin if the button is already inside the viewport.
+      printButton.addEventListener('focus',()=>requestAnimationFrame(()=>{
+        if(!printButton.matches(':focus-visible'))return;
+        const top=printButton.getBoundingClientRect().top;
+        const clearTop=$('.topbar').getBoundingClientRect().bottom+8;
+        if(top<clearTop)window.scrollBy({top:Math.floor(top-clearTop),behavior:'instant'});
+      }));
       printButton.addEventListener('click',openPrint);
       mobilePrintButton.addEventListener('click',openPrint);
       prevPageButton.addEventListener('click',()=>showPage(currentPageIndex-1));

@@ -18,6 +18,25 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
  const page=await browser.newPage({viewport:{width:1360,height:900},locale:'ja-JP'});
  const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
  const source=process.env.PREVIEW_URL||pathToFileURL(path.join(root,'dist/index.html')).href;
+ // Reach Print by tabbing through the settings. A locator click would scroll it into view.
+ const keyboard=await browser.newPage({viewport:{width:1360,height:900},locale:'ja-JP'});
+ await keyboard.goto(source);
+ await keyboard.locator('#editor').pressSequentially('Kitty42');
+ await keyboard.waitForFunction(()=>!document.getElementById('printButton').disabled);
+ for(let i=0;i<40;i++){
+  await keyboard.keyboard.press('Tab');
+  if(await keyboard.evaluate(()=>document.activeElement.id==='printButton'))break;
+ }
+ const focused=await keyboard.evaluate(async()=>{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const el=document.getElementById('printButton'),r=el.getBoundingClientRect();
+  return {visible:el.matches(':focus-visible'),top:r.top,bottom:r.bottom,
+   header:document.querySelector('header').getBoundingClientRect().bottom,height:innerHeight,
+   center:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+ });
+ check(focused.visible&&focused.center&&focused.top>=focused.header+4&&focused.bottom<=focused.height-4,
+  'Tab exposes Print and its focus ring below the header',focused);
+ await keyboard.close();
  await page.goto(source);await page.locator('#editor').fill('「受付」ABC 123、。\nご案内（２階）');
  const ready=()=>page.waitForFunction(()=>!document.querySelector('#printButton').disabled);
  const setting=async(id,value)=>{await page.locator('#'+id).selectOption(value);await ready();};
