@@ -1,9 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 - 2026-12-26
+
+### English
+
+- Keep Print and its focus outline visible below the header when tabbing through settings.
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
+
+### 日本語
+
+- キーボードで設定から「印刷する」に移ったとき、ボタンとフォーカス枠がヘッダーに隠れる不具合を修正しました。
+- PCのフッターとヘルプでバージョンとライセンスを確認できます。スマホでもヘルプで参照でき、バージョン情報をコピーできます。
 
 ## 1.2.1 - 2026-12-15
 
