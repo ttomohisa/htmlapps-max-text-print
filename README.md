@@ -132,3 +132,7 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.2.4
+
+If the browser cannot save text and print settings, a warning stays visible. Retry or copy the text before closing the page. The warning is excluded from printouts.

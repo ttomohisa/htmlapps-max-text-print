@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4 - 2026-12-27
+
+- If the browser cannot save text and print settings, a warning stays visible. Retry or copy the text before closing the page. The warning is excluded from printouts.
+
 ## 1.2.3 - 2026-12-27
 
 ### English
