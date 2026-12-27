@@ -52,6 +52,10 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
   check(await page.locator('#lineHeight').getAttribute('aria-label')===(language==='ja'?'行間':'Line height'),`slider name ${language}`);
   for(const width of [1360,320]){
    await page.setViewportSize({width,height:900});
+   const main=page.getByRole('main');
+   check(await main.count()===1 && await main.locator('#editor').isVisible(),`single main landmark contains the editor ${language}/${width}`);
+   check(await main.locator('[data-i18n="introLead"]').isVisible(),`intro in main ${language}/${width}`);
+   if(width>980)check(await main.locator('[data-i18n="localOnly"]').isVisible(),`local processing notice in main ${language}/${width}`);
    if(width===320){
     const targets=await page.evaluate(()=>{
       const size=id=>{const r=document.querySelector(id).getBoundingClientRect();return {width:r.width,height:r.height};};

@@ -21,6 +21,8 @@ Print a sign at the largest text size that fits your paper. You can fit a whole 
 
 ## How to print on A4
 
+If you use landmark navigation, the main region starts with a short introduction. On desktop, the local processing notice follows it.
+
 1. Enter your text. For three signs, type `ENTRY`, `CHECK-IN` and `EXIT` on separate lines.
 2. Under **Page splitting**, choose **Each line** for one sheet per non-empty line. Leading and trailing spaces are removed. **Keep on one page** fits the entire notice on one sheet. **Each character** skips whitespace and prints one character per sheet.
 3. Check that the paper size is **A4**. The default orientation is **Auto** and the margin is **10 mm**. To keep each sign on a single line as shown above, turn off **Automatic wrapping**.
