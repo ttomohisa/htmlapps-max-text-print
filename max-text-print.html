@@ -431,6 +431,7 @@
       </div>
     </header>
 
+    <main>
     <div class="page-intro">
       <p data-i18n="introLead">文字を用紙に収まる最大サイズで印刷できます。</p>
       <div class="local-badge">
@@ -439,7 +440,7 @@
       </div>
     </div>
 
-    <main class="shell">
+    <div class="shell">
       <div class="left-stack">
         <section class="card" id="inputSection">
           <div class="card-head">
@@ -678,6 +679,7 @@
           <div class="print-hint" data-i18n="pdfHint">PDFで保存する場合は、印刷画面で「PDFに保存」を選びます。</div>
         </div>
       </section>
+    </div>
     </main>
 
     <footer data-bk-footer class="app-footer">
@@ -768,7 +770,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Max Text Print" data-version="1.2.2" data-built="2026-12-26 14:52 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Max Text Print" data-version="1.2.3" data-built="2026-12-27 08:57 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-max-text-print" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-max-text-print</a></div>
           <div class="bk-actions">
@@ -789,8 +791,8 @@ SOFTWARE.</pre>
   <script>
     (() => {
       'use strict';
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Max Text Print","nameJa":"Max Text Print","slug":"max-text-print","version":"1.2.2","description":"Fit horizontal or vertical text to A3, A4, A5 or Letter paper, with wrapping and common font sizing controls.","descriptionJa":"A3・A4・A5・Letterへ横書き・縦書きの文字を最大サイズで配置。折り返しや全ページの文字サイズ統一を選んで印刷できます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-max-text-print"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-26T14:52:05.9915616Z","app":{"name":"Max Text Print","slug":"max-text-print","version":"1.2.2"},"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Max Text Print","nameJa":"Max Text Print","slug":"max-text-print","version":"1.2.3","description":"Fit horizontal or vertical text to A3, A4, A5 or Letter paper, with wrapping and common font sizing controls.","descriptionJa":"A3・A4・A5・Letterへ横書き・縦書きの文字を最大サイズで配置。折り返しや全ページの文字サイズ統一を選んで印刷できます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-max-text-print"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-27T08:57:02.7093572Z","app":{"name":"Max Text Print","slug":"max-text-print","version":"1.2.3"},"dependencies":[]};
       const EMBEDDED_ASSET_BUNDLE = {"schemaVersion":2,"dependencies":{}};
 
       // Keep the generic embedded-asset surface expected by the template.

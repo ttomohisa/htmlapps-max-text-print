@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.3 - 2026-12-27
+
+### English
+
+- The main landmark now starts with the introduction and, on desktop, the local processing notice. The print layout is unchanged.
+
+### 日本語
+
+- 読み上げでメイン領域に移ると、冒頭の説明とPCの「完全ローカル処理」も順に読めるようにしました。印刷レイアウトは変わりません。
+
 ## 1.2.2 - 2026-12-26
 
 ### English
