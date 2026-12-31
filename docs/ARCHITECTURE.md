@@ -36,7 +36,11 @@ Using the same paper DOM elements for preview and printing keeps line wrapping a
 
 ## Persistence
 
-Text, language choice, page-splitting mode, paper size, writing direction, wrapping, common sizing, and print settings are serialized to local storage under `max-text-print:v1`. The app remains usable when local storage is unavailable; persistence is simply skipped.
+Text, language and print settings share the local storage key `max-text-print:v1`. If reading storage throws on startup, the editor opens with defaults. The app does not write a test value.
+
+When a write fails, the current state stays in memory. A persistent alert appears above the editor and a `beforeunload` listener requests confirmation before leaving. Browsers can suppress that prompt. Editing, preview and printing continue, and print media hides the warning. **Retry** writes the latest state. A failed retry keeps focus on the button. A successful retry returns focus to the editor. Any successful save, including a later autosave, hides the warning and removes the listener.
+
+On short mobile screens, showing or hiding the warning can move the focused editor behind the header or fixed Print bar. After the layout changes or focus moves between the editor and Retry, the app scrolls just enough to uncover the focused control.
 
 ## Interaction boundaries
 
@@ -57,7 +61,10 @@ There are no third-party runtime dependencies. The generated application CSP blo
 ## Brand assets
 
 `assets/favicon.svg` is the canonical supplied artwork. The source template embeds the same SVG in the full-size header and favicon. The self-extracting loader inherits the readable HTML favicon; icon regression tests compare all source and generated copies.
-The standard build also regenerates `max-text-print.html` byte-for-byte from the readable output. Explicit custom output builds leave the root alias untouched.
+
+## Root download
+
+The standard build regenerates `max-text-print.html` byte-for-byte from the readable output. Explicit custom output builds leave the root download untouched. In CI, the interaction suite reads `HEAD:max-text-print.html` directly from Git so the build cannot mask a stale download. It compares the whole file with `dist/index.html` after normalizing line endings, the build timestamp and the revision in About and its source link.
 
 ## Writing and paper geometry
 

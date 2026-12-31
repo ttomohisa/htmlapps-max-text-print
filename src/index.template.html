@@ -395,7 +395,7 @@
     .draft-warning { display:flex; align-items:center; gap:10px; flex-wrap:wrap; grid-column:1/-1; min-width:0; margin:8px 0; padding:9px 12px; border:1px solid #cc852a; border-radius:8px; color:#713c04; background:#fff6e4; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
     .draft-warning[hidden] { display:none; }
     .draft-warning span { flex:1 1 16em; min-width:0; }
-    .draft-warning button { font:inherit; font-weight:600; border:1px solid currentColor; background:transparent; color:inherit; border-radius:6px; padding:5px 10px; min-height:40px; cursor:pointer; }
+    .draft-warning button { font:inherit; font-weight:600; border:1px solid currentColor; background:transparent; color:inherit; border-radius:6px; padding:5px 10px; min-width:44px; min-height:44px; cursor:pointer; }
     .draft-warning button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media print { .draft-warning { display:none; } }
   </style>
@@ -455,10 +455,10 @@
           <div class="card-body">
             <label for="editor" class="sr-only" data-i18n="textLabel">印刷する文字</label>
             <div class="draft-warning" id="draftWarning" hidden>
-          <span role="alert" data-i18n="draftWarning">文字と設定を保存できません。閉じる前に再試行するか、文字を別の場所にコピーしてください。</span>
-          <button type="button" id="retryDraft" data-i18n="retryDraft">再試行</button>
-        </div>
-        <textarea id="editor" class="editor" maxlength="12000" data-i18n-placeholder="placeholder" placeholder="例：本日休業"></textarea>
+              <span role="alert" data-i18n="draftWarning">文字と設定を保存できません。閉じる前に再試行するか、入力欄の文字を別の場所にコピーしてください。</span>
+              <button type="button" id="retryDraft" data-i18n="retryDraft">再試行</button>
+            </div>
+            <textarea id="editor" class="editor" maxlength="12000" data-i18n-placeholder="placeholder" placeholder="例：本日休業"></textarea>
             <div class="editor-tools">
               <div class="editor-meta"><span id="charCount">0</span> <span id="charUnit">文字</span> · <span id="lineCount">0</span> <span id="lineUnit">行</span></div>
               <div class="tool-buttons">
@@ -724,26 +724,26 @@
         <div data-help-lang="ja">
           <h3>使い方</h3>
           <ol>
-            <li>文字を入力すると、最大サイズでプレビューされます。</li>
+            <li>文字を入力すると最大サイズで表示されます。</li>
             <li>ページ分割・用紙・書体を選びます。200ページを超えるときは入力を分けてください。</li>
             <li>「印刷する」を選びます（Tabで移動、Enterで決定）。PDFは印刷先で「PDFに保存」を選びます。</li>
           </ol>
           <h3>印刷の注意</h3>
           <p>印刷画面で用紙・向きを合わせ、可能なら倍率100%、ヘッダーとフッターなしにします。余白0 mmでは端が欠けることがあります。行や列が重なるときは行間を広げます。背景色が出ないときは「背景のグラフィック」をオンにします。</p>
           <h3>保存について</h3>
-          <p>入力は外部に送信しません。自動保存の失敗時は再試行かコピーを。共有端末では使用後にクリアします。クリア・初期化は直後なら元に戻せます。</p>
+          <p>入力は外部に送信しません。保存に失敗したら「再試行」を押すか、入力欄の文字をコピーしてください。共有端末では使用後にクリアします。クリア・初期化は直後なら元に戻せます。</p>
         </div>
         <div data-help-lang="en" hidden>
           <h3>How to use</h3>
           <ol>
             <li>Enter text to preview the largest size that fits.</li>
-            <li>Choose paper, typeface and page splitting. Limit each batch to 200 pages.</li>
+            <li>Choose paper, font and page splitting (up to 200 pages).</li>
             <li>Select Print (Tab, then Enter). For a PDF, choose “Save as PDF” if available.</li>
           </ol>
           <h3>Print notes</h3>
           <p>Match paper size and orientation. If possible, use 100% scale and turn off headers and footers. Text may be cut off with 0 mm margins. If lines or columns overlap, increase line height. For color, enable “Background graphics” if needed.</p>
           <h3>Storage and privacy</h3>
-          <p>Text stays local, not sent to a server. If autosave fails, retry or copy it. Clear shared devices. Undo clear or reset immediately.</p>
+          <p>Text stays local, not sent to a server. If saving fails, choose Retry or copy your text from the editor. Clear your text on shared devices. Clear and Reset offer Undo briefly.</p>
         </div>
         <details data-bk-about class="build-details">
           <summary>
@@ -842,7 +842,7 @@ SOFTWARE.</pre>
           brandMeta:'横書き・縦書き · ページ分割',introLead:'文字を用紙に収まる最大サイズで印刷できます。',
           buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'本体ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',
           mobileSettingsToggle:'用紙・文字の設定',settingsPaperGroup:'用紙',settingsTextGroup:'文字',settingsPlacementGroup:'配置と色',settingsOptionsGroup:'その他',settingsMore:'配置・色・その他の設定',mobileSettingsInfo:'{paper} · {orientation} · 余白 {margin} mm',localOnly:'完全ローカル処理',help:'使い方と注意事項',close:'閉じる',
-          textTitle:'文字を入力',draftWarning:"文字と設定を保存できません。閉じる前に再試行するか、文字を別の場所にコピーしてください。", retryDraft:'再試行', textLabel:'印刷する文字',
+          textTitle:'文字を入力', draftWarning:'文字と設定を保存できません。閉じる前に再試行するか、入力欄の文字を別の場所にコピーしてください。', retryDraft:'再試行', textLabel:'印刷する文字',
           placeholder:'例：本日休業',chars:'文字',charOne:'文字',lines:'行',lineOne:'行',sample:'サンプル',clear:'クリア',pageSplit:'ページ分割',splitSingle:'1ページにまとめる',splitLine:'1行ごと',splitChar:'1文字ごと',pageSplitHelp:'分割した各ページを用紙に合わせます。文字サイズの統一も選べます。',pageCount:'{count}ページ',pageCountOne:'1ページ',pageLimitWarning:'{count}ページになります。一度に作成できるのは{max}ページまでです。分割を減らしてください。',pageNumber:'ページ番号',goPage:'移動',invalidPage:'1〜{count}の整数を入力してください。',prevPage:'前のページ',nextPage:'次のページ',printPagesSummary:'{count}ページをまとめて印刷します',settingsTitle:'印刷設定',
           resetSettings:'初期値に戻す',settingsResetDone:'印刷設定を初期値に戻しました',orientation:'用紙の向き',
           orientationHelp:'自動は大きくなる方を選択',auto:'自動',portrait:'縦',landscape:'横',margin:'余白',customMarginLabel:'余白を指定（mm）',standard:'標準',
@@ -864,7 +864,7 @@ SOFTWARE.</pre>
           brandMeta:'Horizontal or vertical text · Page splitting',introLead:'Print text at the largest size that fits your paper.',
           buildInfo:'About this app',appVersion:'Version',appLicense:'App license',builtAt:'Built at',licenseTextTitle:'Full license text',
           mobileSettingsToggle:'Paper and text settings',settingsPaperGroup:'Paper',settingsTextGroup:'Text',settingsPlacementGroup:'Layout and color',settingsOptionsGroup:'More options',settingsMore:'Layout, colors and more',mobileSettingsInfo:'{paper} · {orientation} · {margin} mm margin',localOnly:'Fully local processing',help:'How to use & notes',close:'Close',
-          textTitle:'Enter text',draftWarning:"Text and settings could not be saved. Retry or copy your text before leaving.", retryDraft:'Retry', textLabel:'Text to print',
+          textTitle:'Enter text', draftWarning:'Text and settings could not be saved. Retry or copy your text from the editor before leaving.', retryDraft:'Retry', textLabel:'Text to print',
           placeholder:'Example: CLOSED TODAY',chars:'chars',charOne:'char',lines:'lines',lineOne:'line',sample:'Sample',clear:'Clear',pageSplit:'Page splitting',splitSingle:'Keep on one page',splitLine:'Each line',splitChar:'Each character',pageSplitHelp:'Fit each generated page to the paper, with optional common sizing.',pageCount:'{count} pages',pageCountOne:'1 page',pageLimitWarning:'This creates {count} pages. Up to {max} pages can be generated at once. Reduce the split.',pageNumber:'Page number',goPage:'Go',invalidPage:'Enter a whole number from 1 to {count}.',prevPage:'Previous page',nextPage:'Next page',printPagesSummary:'Print all {count} pages',settingsTitle:'Print settings',
           resetSettings:'Reset to defaults',settingsResetDone:'Print settings reset to defaults',orientation:'Orientation',
           orientationHelp:'Auto chooses the larger result',auto:'Auto',portrait:'Portrait',landscape:'Landscape',margin:'Margin',customMarginLabel:'Custom margin (mm)',standard:'Standard',
@@ -966,9 +966,30 @@ SOFTWARE.</pre>
           state={...defaultState};
         }
       }
-      const draftWarning = document.querySelector('#draftWarning');
-      const retryDraft = document.querySelector('#retryDraft');
+      const draftWarning = $('#draftWarning'), retryDraft = $('#retryDraft');
+      const compactLayout = matchMedia('(max-width: 980px)');
       let draftSaveFailed = false;
+      // A warning can move the focused editor behind the fixed Print bar
+      // without triggering the browser's usual scroll on focus.
+      function revealDraftFocus() {
+        if (!compactLayout.matches) return;
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          if (active !== editor && active !== retryDraft) return;
+          const bar = $('.mobile-bottom').getBoundingClientRect();
+          if (!bar.height) return; // The on-screen keyboard hides the bar.
+          const top = $('.topbar').getBoundingClientRect().bottom + 6;
+          const bottom = bar.top - 6;
+          const warning = draftWarning.getBoundingClientRect();
+          const rect = active === retryDraft && warning.height <= bottom - top
+            ? warning : active.getBoundingClientRect();
+          if (rect.height > bottom - top) return; // Let the browser follow the caret in a tall editor.
+          const offset = rect.top < top ? rect.top - top : Math.max(0, rect.bottom - bottom);
+          if (offset) window.scrollBy({top:offset, behavior:'instant'});
+        });
+      }
+      editor.addEventListener('focus', revealDraftFocus);
+      retryDraft.addEventListener('focus', revealDraftFocus);
       function guardDraft(event) {
         event.preventDefault();
         event.returnValue = true;
@@ -977,12 +998,13 @@ SOFTWARE.</pre>
         if (draftSaveFailed === !ok) return ok;
         draftSaveFailed = !ok;
         draftWarning.hidden = ok;
+        if (document.activeElement === editor) revealDraftFocus();
         if (ok) window.removeEventListener('beforeunload', guardDraft);
         else window.addEventListener('beforeunload', guardDraft);
         return ok;
       }
       retryDraft.addEventListener('click', () => {
-        if (save()) document.querySelector('#editor')?.focus();
+        if (save()) editor.focus();
         else retryDraft.focus();
       });
       function save(){
@@ -1552,7 +1574,6 @@ SOFTWARE.</pre>
         requestAnimationFrame(updatePreviewScale);
       });
       // Keep pre-print instructions visible on desktop and optional on phones.
-      const compactLayout=matchMedia('(max-width: 980px)');
       const printChecklist=$('#printChecklist');
       const syncChecklist=()=>{printChecklist.open=!compactLayout.matches;};
       syncChecklist();

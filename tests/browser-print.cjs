@@ -37,6 +37,63 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
  check(focused.visible&&focused.center&&focused.top>=focused.header+4&&focused.bottom<=focused.height-4,
   'Tab exposes Print and its focus ring below the header',focused);
  await keyboard.close();
+ // Block access before startup, including the localStorage getter. Keep each
+ // failure in a separate context so later PDF checks use normal storage.
+ for(const [width,height] of [[1360,900],[320,568],[393,252]]){
+  const mobile=width<=980;
+  const draft=await browser.newPage({viewport:{width,height},hasTouch:mobile,locale:'ja-JP'});
+  draft.on('pageerror',e=>errors.push(e.message));
+  draft.on('request',r=>requests.push(r.url()));
+  await draft.addInitScript(()=>{
+   const original=Object.getOwnPropertyDescriptor(window,'localStorage');
+   Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('Storage blocked','SecurityError');}});
+   window.restoreStorage=()=>Object.defineProperty(window,'localStorage',original);
+  });
+  await draft.goto(source);
+  const warning=draft.locator('#draftWarning'),retry=draft.locator('#retryDraft');
+  const editor=draft.locator('#editor'),print=draft.locator(mobile?'#mobilePrintButton':'#printButton');
+  const checkFocus=async(control,label)=>{
+   const state=await control.evaluate(async el=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const rect=el.getBoundingClientRect(),bar=document.querySelector('.mobile-bottom').getBoundingClientRect();
+    return {focused:el===document.activeElement,top:rect.top,bottom:rect.bottom,
+     header:document.querySelector('header').getBoundingClientRect().bottom,limit:bar.height?bar.top:innerHeight};
+   });
+   check(state.focused&&state.top>=state.header+4&&state.bottom<=state.limit-4,`${label} ${width}`,state);
+  };
+  check(await warning.isHidden(),`no unsaved changes on blocked startup ${width}`);
+  await editor.fill('受付 Desk');
+  await checkFocus(editor,'save warning keeps the editor in view');
+  for(const language of ['ja','en']){
+   if(language==='en')await draft.locator('#languageButton').click();
+   const alert=warning.getByRole('alert');
+   check(await alert.isVisible()&&(await alert.innerText()).includes(language==='ja'?'保存できません':'could not be saved'),
+    `localized save warning ${language}/${width}`);
+   check((await retry.innerText())===(language==='ja'?'再試行':'Retry'),`localized Retry ${language}/${width}`);
+   const rect=await retry.boundingBox();
+   check(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.x+rect.width<=width&&
+    await draft.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Retry fits the screen ${language}/${width}`,rect);
+  }
+  await editor.press('Shift+Tab');
+  await checkFocus(retry,'Retry is visible between the header and Print bar');
+  check(await retry.evaluate(el=>el.matches(':focus-visible')),`keyboard reaches Retry ${width}`);
+  await draft.keyboard.press('Enter');
+  check(await warning.isVisible()&&await retry.evaluate(el=>el===document.activeElement),`failed Retry keeps focus ${width}`);
+  await draft.waitForFunction(()=>!document.querySelector('#printButton').disabled);
+  check(await print.isVisible()&&await print.isEnabled(),`printing remains available without storage ${width}`);
+  await draft.emulateMedia({media:'print'});
+  check(await warning.isHidden()&&await draft.locator('.paper-text').isVisible()&&
+   await draft.locator('.paper-text').textContent()==='受付 Desk',`print shows text without the save warning ${width}`);
+  await draft.emulateMedia({media:'screen'});
+  check(await warning.isVisible(),`printing does not dismiss the warning ${width}`);
+  await draft.evaluate(()=>{window.restoreStorage();});
+  // Switching to print media hides the focused button and can clear focus.
+  if(width===320)await retry.tap();else await retry.press('Enter');
+  await checkFocus(editor,'successful Retry shows the editor');
+  const saved=await draft.evaluate(()=>JSON.parse(localStorage.getItem('max-text-print:v1')));
+  check(await warning.isHidden()&&saved?.text==='受付 Desk'&&saved.language==='en',`Retry saves the current draft ${width}`,saved);
+  await draft.close();
+ }
  await page.goto(source);await page.locator('#editor').fill('「受付」ABC 123、。\nご案内（２階）');
  const ready=()=>page.waitForFunction(()=>!document.querySelector('#printButton').disabled);
  const setting=async(id,value)=>{await page.locator('#'+id).selectOption(value);await ready();};

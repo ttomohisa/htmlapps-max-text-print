@@ -16,7 +16,8 @@ function boot(file, language='en', stored=new Map()) {
   const frames=[];
   class Element {
     constructor(tag='div', attributes='') {
-      this.clientWidth=100;this.clientHeight=100;this.scrollWidth=100;this.scrollHeight=100;this.tagName=tag.toUpperCase();this.listeners=new Map();this.children=[];this.style={setProperty:(name,value)=>{this.style[name]=String(value);}};this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.open=false;
+      this.clientWidth=100;this.clientHeight=100;this.scrollWidth=100;this.scrollHeight=100;this.tagName=tag.toUpperCase();this.listeners=new Map();this.children=[];this.style={setProperty:(name,value)=>{this.style[name]=String(value);}};this.value='';this.textContent='';this.disabled=false;this.open=false;
+      this.hidden=/(?:^|\s)hidden(?:\s|$)/.test(attributes);
       this.attrs=new Map([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
       this.dataset=Object.fromEntries([...this.attrs].filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),v]));
       const classes=new Set((this.attrs.get('class')||'').split(/\s+/));
@@ -24,6 +25,7 @@ function boot(file, language='en', stored=new Map()) {
       this.classList={add:(...xs)=>xs.forEach(x=>classes.add(x)),remove:(...xs)=>xs.forEach(x=>classes.delete(x)),contains:x=>classes.has(x),toggle:(x,on=!classes.has(x))=>{on?classes.add(x):classes.delete(x);return on;}};
     }
     addEventListener(type,fn){const list=this.listeners.get(type)||[];list.push(fn);this.listeners.set(type,list);}
+    removeEventListener(type,fn){this.listeners.set(type,(this.listeners.get(type)||[]).filter(listener=>listener!==fn));}
     dispatch(type,extra={}){const event={target:this,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},...extra};for(const fn of this.listeners.get(type)||[])fn(event);this['on'+type]?.(event);return event;}
     click(){if(!this.disabled)this.dispatch('click');}
     focus(){focused=this;}

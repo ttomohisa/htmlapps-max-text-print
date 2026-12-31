@@ -46,7 +46,9 @@ Use the upper-right **?** for **How to use & notes**. Expand **About this app** 
 
 After the initial HTML loads, the app fits text and lays out pages in your browser. It does not upload your text or settings. It uses no analytics, CDN, remote fonts or runtime API, and its Content Security Policy sets `connect-src 'none'`. The desktop GitHub link opens an external page only when selected.
 
-If browser storage is available, the app automatically saves your text and settings. On a shared device, clear the text after use. To remove settings as well, delete the site's stored data in your browser. Without storage, you can still print, but changes will not persist. Your browser or operating system sends the finished pages to the destination you choose.
+The app automatically saves text and settings in your browser. **If a save fails, a warning appears above the editor.** Choose **Retry** to save the latest changes. The warning disappears when a retry or a later edit saves successfully. If it stays visible, select your text in the editor and copy it somewhere safe before closing or reloading the page. You can still print, and the warning stays off the printed pages.
+
+On a shared device, clear your text after use. If the warning remains after **Clear**, the browser may still hold the previous text. Delete the site's stored data in your browser to remove both text and settings. Your browser or operating system sends the finished pages to the destination you choose.
 
 ## Browser and printer limitations
 
@@ -107,7 +109,9 @@ For the full repository check:
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-repository.ps1
 ```
 
-The full repository check also runs the dependency-free Node.js interaction regressions (Node.js 22 or newer) against source, both generated variants, and the root download. The tests cover Clear Undo boundaries, saved text, direct page navigation, queued-print cancellation, dialog shortcut isolation, and repeated Help dismissal. Source contracts check modal-only scroll locking and the existing Help shell; browser QA is still needed for layout, wheel scrolling, native Escape/focus, and printing.
+The full repository check also runs the dependency-free Node.js interaction regressions (Node.js 22 or newer) against source, both generated variants, and the root download. The tests cover Clear Undo boundaries, save failures and recovery, direct page navigation, queued-print cancellation, dialog shortcut isolation, and repeated Help dismissal. Source contracts check modal-only scroll locking and the existing Help shell. Browser QA is still needed for layout, wheel scrolling, native Escape/focus, and printing.
+
+Commit the regenerated `max-text-print.html` with your source changes. CI compares the committed file with a fresh `dist/index.html`, allowing differences in build time, Git revision, the corresponding source link and line endings.
 
 No npm runtime package is currently required by the app. The dependency-update workflow remains in the repository so future pinned dependencies can be reviewed through Issues rather than updated automatically.
 
@@ -131,8 +135,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Version and licensing
 
-In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
-
-## v1.2.4
-
-If the browser cannot save text and print settings, a warning stays visible. Retry or copy the text before closing the page. The warning is excluded from printouts.
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details and excludes your text and filenames.
