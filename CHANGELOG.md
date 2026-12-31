@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.5 - 2026-12-31
+
+### English
+
+- Enlarge the Retry button and explain how to keep a copy of your text when autosave fails.
+- Keep the focused editor and Retry button visible above the Print bar on short screens.
+- Add regression tests for failed saves and recovery. CI now checks the committed HTML download against a fresh build.
+
+### 日本語
+
+- 保存に失敗したときの「再試行」ボタンを押しやすくし、入力欄から文字をコピーする方法を案内するようにしました。
+- 画面の高さが限られるときに、入力中の欄や「再試行」が固定の印刷ボタンに隠れる問題を修正しました。
+- 保存失敗と復旧の回帰テストを追加しました。配布用HTMLの更新漏れもCIで検出します。
+
 ## 1.2.4 - 2026-12-27
 
 - If the browser cannot save text and print settings, a warning stays visible. Retry or copy the text before closing the page. The warning is excluded from printouts.

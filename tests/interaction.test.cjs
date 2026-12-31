@@ -1,26 +1,65 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {readFileSync}=require('node:fs');
+const path=require('node:path');
+const {test}=require('node:test');
+const {boot,loadHtml}=require('./interaction-harness.cjs');
+const root=path.join(__dirname,'..');
+
 function expandAboutSource() {
   const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
     "$s=& ./scripts/expand-app-info.ps1 -Template $t;" +
     "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
-  const bytes = require('node:child_process').execFileSync('pwsh', ['-NoProfile','-Command',script],
+  const bytes = execFileSync('pwsh', ['-NoProfile','-Command',script],
     {cwd: root, encoding:'utf8', maxBuffer: 12 * 1024 * 1024});
   return Buffer.from(bytes, 'base64').toString('utf8');
 }
 
 function normalizeAboutBuild(value) {
-  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
-    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-max-text-print)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
-    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+  return value.replace(/(<div data-bk-info [^>]*?) data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/, '$1 data-built="BUILD_TIME" data-revision=""')
+    .replace(/<a data-bk-source [^>]+>[^<]*<\/a>/, link=>link.replace(/\/tree\/[0-9a-f]{40}(?=["<])/g,''));
 }
 
-'use strict';
-const assert=require('node:assert/strict');
-const path=require('node:path');
-const {test}=require('node:test');
-const {boot,loadHtml}=require('./interaction-harness.cjs');
-const root=path.join(__dirname,'..');
+// Preserve all configuration, versions, embedded assets, and runtime code.
+function normalizeDownload(html) {
+  return normalizeAboutBuild(html.replace(/\r\n/g,'\n'))
+    .replace(/(const BUILD_MANIFEST = \{[^\n]*?"generatedAtUtc":")\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z"/, '$1BUILD_TIME"');
+}
+
 const targets=process.argv.slice(2);
 if(!targets.length)targets.push('src/index.template.html','dist/index.html','max-text-print.html','dist/index.self-extract.html');
+
+if(targets.includes('dist/index.html')){
+  const fresh=readFileSync(path.join(root,'dist/index.html'),'utf8');
+  test('download comparison ignores only build provenance and line endings',()=>{
+    const expected=normalizeDownload(fresh);
+    const otherBuild=fresh.replace(/\r?\n/g,'\r\n')
+      .replace(/data-built="[^"]+"/,'data-built="2000-01-01 00:00 UTC"')
+      .replace(/data-revision="[^"]*"/,'data-revision=""')
+      .replace(/\/tree\/[0-9a-f]{40}/g,'')
+      .replace(/"generatedAtUtc":"[^"]+"/,'"generatedAtUtc":"2000-01-01T00:00:00.0000000Z"');
+    assert.ok(normalizeDownload(otherBuild)===expected);
+    for(const token of ['"version":','"builder":','data-bk-source','id="retryDraft"','function save()','const EMBEDDED_ASSET_BUNDLE']){
+      assert.ok(normalizeDownload(fresh.replace(token,'stale'))!==expected,'must detect changes to '+token);
+    }
+  });
+  // The standard build has already overwritten the working copy. On CI, read
+  // the blob from the checkout commit, including on shallow PR merge checkouts.
+  if(process.env.CI==='true')test('committed max-text-print.html matches the fresh build',()=>{
+    const committed=execFileSync('git',['show','HEAD:max-text-print.html'],
+      {cwd:root,encoding:'utf8',maxBuffer:32*1024*1024});
+    assert.ok(normalizeDownload(committed)===normalizeDownload(fresh),
+      'max-text-print.html is stale. Run build-standalone.ps1 and commit the regenerated max-text-print.html.');
+  });
+}
+
+class DraftStorage extends Map {
+  set(key,value){
+    if(this.full)throw new DOMException('Storage full','QuotaExceededError');
+    return super.set(key,value);
+  }
+}
 for(const target of targets)for(const language of ['ja','en']){
   const file=path.resolve(root,target),label=`${target} / ${language}`;
   const setup=()=>{const app=boot(file,language);app.type(language==='ja'?'以前の掲示':'Previous sign');app.el('clearButton').click();return app;};
@@ -98,6 +137,60 @@ for(const target of targets)for(const language of ['ja','en']){
     valid.type('Keep this text updated');
     assert.equal(valid.saved().orientation,'landscape');
     assert.equal(valid.saved().bold,false);
+  });
+  test(`${label}: failed saves guard the latest draft until Retry succeeds`,()=>{
+    const stored=new DraftStorage(),app=boot(file,language,stored);
+    const warning=app.el('draftWarning'),retry=app.el('retryDraft');
+    const guarded=()=>app.window.dispatch('beforeunload').defaultPrevented;
+    app.type('Saved');
+    assert.equal(warning.hidden,true);
+    assert.equal(guarded(),false);
+
+    stored.full=true;
+    app.setting('pageSplitGroup','line');
+    assert.equal(warning.hidden,false,'a settings-only change can fail');
+    assert.equal(guarded(),true);
+    app.type('Latest\ndraft');
+    app.el('languageButton').click();
+    assert.equal(retry.textContent,language==='ja'?'Retry':'再試行');
+    retry.click();app.fit();app.expire();
+    assert.equal(app.focused,retry);
+    assert.equal(warning.hidden,false);
+    assert.equal(guarded(),true);
+    assert.equal(app.saved().text,'Saved');
+    assert.equal(app.el('editor').value,'Latest\ndraft');
+    assert.equal(app.el('printButton').disabled,false);
+    assert.equal(app.el('mobilePrintButton').disabled,false);
+    let printed;
+    app.window.print=()=>{printed=app.el('pagesContainer').children.map(p=>p.children[0].children[0].textContent);};
+    app.el('printButton').click();app.flushFrames();
+    assert.deepEqual(printed,['Latest','draft']);
+    assert.equal(warning.hidden,false,'printing cannot dismiss a save warning');
+
+    stored.full=false;
+    retry.click();
+    assert.equal(warning.hidden,true);
+    assert.equal(guarded(),false);
+    assert.equal(app.focused,app.el('editor'));
+    const reloaded=boot(file,language,stored);
+    assert.equal(reloaded.el('editor').value,'Latest\ndraft');
+    assert.equal(reloaded.el('mobilePageSplitSelect').value,'line');
+    assert.equal(reloaded.document.documentElement.lang,language==='ja'?'en':'ja');
+  });
+  test(`${label}: failed Clear leaves the previous save until the next successful autosave`,()=>{
+    const stored=new DraftStorage(),app=boot(file,language,stored);
+    app.type('Saved');
+    stored.full=true;
+    app.el('clearButton').click();
+    assert.equal(app.el('editor').value,'');
+    assert.equal(app.saved().text,'Saved');
+    assert.equal(app.el('draftWarning').hidden,false);
+    assert.equal(app.window.dispatch('beforeunload').defaultPrevented,true);
+    stored.full=false;
+    app.type('Replacement');
+    assert.equal(app.saved().text,'Replacement');
+    assert.equal(app.el('draftWarning').hidden,true);
+    assert.equal(app.window.dispatch('beforeunload').defaultPrevented,false);
   });
   test(`${label}: mobile split selector and settings disclosure keep the same print state`,()=>{
     const app=boot(file,language);

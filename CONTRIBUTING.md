@@ -22,6 +22,8 @@
 7. Test direct local opening and the main user flow, including a user-edited export filename when applicable.
 8. Update README files, changelog, notices, and security documentation when relevant.
 
+Include the generated `max-text-print.html` in the same commit as changes to the app. The standard build rewrites that file, so CI compares the Git blob at `HEAD` with the fresh build. To run the same check locally after committing, set `$env:CI = 'true'` in PowerShell and run `./scripts/check-repository.ps1`.
+
 ## Pull requests
 
 Describe:
