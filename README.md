@@ -40,13 +40,16 @@ Use the upper-right **?** for **How to use & notes**. Expand **About this app** 
 - **Clear** offers **Undo** for five seconds. Typing, pasting, starting text composition or seeing a new notification ends that option.
 - **Reset to defaults** restores the print settings, including page splitting, without clearing your text. The reset under **Advanced settings** affects only line height, letter spacing and outline. Both offer **Undo**.
 - **Print** is disabled for empty text, while the app recalculates, or when a page cannot fit. If you change the text or print settings before the dialog opens, choose **Print** again after the preview updates.
-- **Limit each print job to 200 pages.** Above this limit, the browser’s print command may print only the page on screen. Split the input into batches and use the app’s **Print** button.
+- **Limit each print job to 200 pages.** Split larger jobs into batches. When the app cannot print, the browser’s own print command shows a message instead of silently printing only the selected preview page.
+- If the input exceeds 12,000 characters, the text is retained and a warning appears. Shorten or split the text before printing.
 
 ## Privacy and local storage
 
 After the initial HTML loads, the app fits text and lays out pages in your browser. It does not upload your text or settings. It uses no analytics, CDN, remote fonts or runtime API, and its Content Security Policy sets `connect-src 'none'`. The desktop GitHub link opens an external page only when selected.
 
 The app automatically saves text and settings in your browser. **If a save fails, a warning appears above the editor.** Choose **Retry** to save the latest changes. The warning disappears when a retry or a later edit saves successfully. If it stays visible, select your text in the editor and copy it somewhere safe before closing or reloading the page. You can still print, and the warning stays off the printed pages.
+
+When using multiple tabs, changes to settings do not restore text from an older tab. If another tab has changed the saved text and you have a different draft, choose whether to load the saved text or save the text in the current tab before replacing either copy.
 
 On a shared device, clear your text after use. If the warning remains after **Clear**, the browser may still hold the previous text. Delete the site's stored data in your browser to remove both text and settings. Your browser or operating system sends the finished pages to the destination you choose.
 
@@ -71,14 +74,14 @@ The smaller self-extracting file (`.self-extract.html`) requires `DecompressionS
 
 ## Publish with GitHub Pages
 
-The repository includes a workflow that builds the standalone HTML and deploys `dist/` to GitHub Pages.
+The workflow builds and verifies a release from main, then deploys the exact published HTML to GitHub Pages.
 
 1. Push the repository to GitHub as `htmlapps-max-text-print`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
 3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-max-text-print/`.
 
-Each build verifies the standalone HTML, runtime-network restriction, embedded favicon, and self-extracting variant before deployment.
+Each new release verifies the standalone HTML, runtime-network restriction, favicon, self-extracting variant and print tests. Deployment verifies the published checksums and commit.
 
 ## Development and build layout
 
@@ -115,7 +118,7 @@ Commit the regenerated `max-text-print.html` with your source changes. CI compar
 
 No npm runtime package is currently required by the app. The dependency-update workflow remains in the repository so future pinned dependencies can be reviewed through Issues rather than updated automatically.
 
-Browser/PDF regressions are in `tests/browser-print.cjs` and run in CI with pinned dev-only Playwright and pdf-lib packages. They do not become runtime dependencies.
+Browser/PDF regressions are in `tests/browser-print.cjs` and run in CI with pinned dev-only Playwright 1.66.1 and pdf-lib 1.17.1. Wrangler 4.177.0 is used to publish PR previews. None is a runtime dependency.
 
 Releases are prepared and checked as downloadable HTML, ZIP, and SHA-256 files during PR validation. After the repository owner merges a new version into `main`, [the release workflow](docs/RELEASING.md) builds and tests that exact commit, then creates its version tag and publishes the GitHub Release. An open PR never publishes a tag or release.
 

@@ -21,6 +21,7 @@ on:
       - "scripts/verify-self-extract.ps1"
       - ".github/workflows/build-standalone.yml"
       - ".github/workflows/release.yml"
+      - ".github/workflows/deploy-pages.yml"
 
 permissions:
   contents: read
@@ -42,10 +43,14 @@ jobs:
         shell: pwsh
         run: ./scripts/check-repository.ps1
 
+      - name: Verify release-to-Pages staging regressions
+        shell: pwsh
+        run: python -B tests/stage-release-pages.test.py
+
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v7
         with:
-          name: standalone-html-${{ github.event.pull_request.head.sha || github.sha }}
+          name: standalone-html-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: |
             dist/index.html
             dist/index.self-extract.html
@@ -69,7 +74,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: print-qa-${{ github.event.pull_request.head.sha || github.sha }}
+          name: print-qa-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: qa-artifacts/
           if-no-files-found: warn
           retention-days: 14
@@ -83,7 +88,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: release-candidate-${{ github.event.pull_request.head.sha || github.sha }}
+          name: release-candidate-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: release/
           if-no-files-found: error
           retention-days: 14
