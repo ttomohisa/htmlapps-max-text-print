@@ -50,7 +50,7 @@ async function checkAbout(page, dialog, language) {
     node.closest('header,[role="banner"],.app-header,.mobile-header')?.innerText || '');
   assert.ok(!header.includes(version), 'Keep the release version outside the header');
   assert.match(await info.innerText(), /\d{4}-\d\d-\d\d \d\d:\d\d UTC/);
-  const desktop = page.viewportSize().width > 820;
+  const desktop = page.viewportSize().width > 980;
   assert.equal(await footer.isVisible(), desktop, 'Unexpected footer breakpoint');
   if (desktop) {
     assert.ok((await footer.innerText()).includes('v' + version), 'Footer and Help disagree');

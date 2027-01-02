@@ -1,21 +1,18 @@
 name: Publish GitHub Release
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: max-text-print-release
+  group: max-text-print-publication
   cancel-in-progress: false
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -29,31 +26,16 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Check version and existing release
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Verify current main, version and existing release
         id: version
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(node -p "JSON.parse(require('node:fs').readFileSync('app.config.json','utf8')).version")
-          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Only stable SemVer versions can be released."
-            exit 1
-          fi
-          if ! grep -Eq "^## $version - " CHANGELOG.md; then
-            echo "::error::CHANGELOG.md lacks a release section for v$version."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "v$version is already published; nothing to change."
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-            echo "v$version has no published release."
-          fi
+        run: node scripts/publication-state.cjs release
 
   build:
     needs: prepare
@@ -62,6 +44,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    outputs:
+      artifact: release-candidate-${{ github.sha }}-${{ github.run_attempt }}
     steps:
       - name: Checkout the exact main commit
         uses: actions/checkout@v6
@@ -81,7 +65,7 @@ jobs:
       - name: Install browser-only test dependencies
         shell: pwsh
         run: |
-          npm install --no-save --package-lock=false playwright@1.57.0 pdf-lib@1.17.1
+          npm install --no-save --package-lock=false playwright@1.66.1 pdf-lib@1.17.1
           npx playwright install chromium
 
       - name: Verify browser layout and PDF output
@@ -95,7 +79,7 @@ jobs:
       - name: Upload verified release candidate
         uses: actions/upload-artifact@v7
         with:
-          name: release-candidate-${{ github.sha }}
+          name: release-candidate-${{ github.sha }}-${{ github.run_attempt }}
           path: release/
           if-no-files-found: error
           retention-days: 14
@@ -106,47 +90,61 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     steps:
+      - name: Checkout exact source for publication check
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      # A publish-only rerun must consume the successful build's attempt, not
+      # this job's attempt. Never rebuild/replace a published version.
       - name: Download verified release candidate
         uses: actions/download-artifact@v7
         with:
-          name: release-candidate-${{ github.sha }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: ${{ needs.build.outputs.artifact }}
           path: release/
 
-      - name: Verify checksums, tag target and publish GitHub Release
+      - name: Verify candidate contents and source provenance
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+        run: python3 scripts/stage-release-pages.py release verified-candidate "$RELEASE_VERSION" "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Read current publication state
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publication-state.cjs release
+
+      - name: Create exact tag and publish verified GitHub Release
+        if: steps.current.outputs.publish == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          CREATE_TAG: ${{ steps.current.outputs.createTag }}
         run: |
           set -euo pipefail
+          # Recheck immediately before writing the tag/release. An intervening
+          # main update must not turn a stale run into the latest publication.
+          node scripts/publication-state.cjs main
           cd release
           prefix="htmlapps-max-text-print-$RELEASE_TAG"
-          sha256sum --check SHA256SUMS.txt
           test -s RELEASE_NOTES.md
-          for file in "$prefix.html" "$prefix.self-extract.html" "$prefix.zip"; do
-            test -s "$file"
-          done
-
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG is already published; leaving it untouched."
-            exit 0
-          fi
-
-          if tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha' 2>/dev/null); then
-            if [[ "$tag_sha" != "$GITHUB_SHA" ]]; then
-              echo "::error::Tag $RELEASE_TAG already points to a different commit ($tag_sha)."
-              exit 1
-            fi
-            echo "Tag $RELEASE_TAG already points to this verified main commit."
-          else
+          if [[ "$CREATE_TAG" == true ]]; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
               -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" >/dev/null
-            echo "Created tag $RELEASE_TAG at $GITHUB_SHA."
           fi
-
+          node ../scripts/publication-state.cjs main
           gh release create "$RELEASE_TAG" \
             "$prefix.html" \
             "$prefix.self-extract.html" \
@@ -158,4 +156,85 @@ jobs:
             --notes-file RELEASE_NOTES.md \
             --latest
 
-          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
+  deploy:
+    needs: [prepare, publish]
+    if: >-
+      ${{ always() && !cancelled() && needs.prepare.result == 'success' &&
+          (needs.prepare.outputs.publish == 'false' || needs.publish.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout exact source for deployment check
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Check current main and whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publication-state.cjs pages
+
+      - name: Check published release and exact tag again
+        if: steps.pages.outputs.ready == 'true'
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/publication-state.cjs release
+
+      - name: Download published release and verify exact Pages bytes
+        if: steps.pages.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          STILL_UNPUBLISHED: ${{ steps.published.outputs.publish }}
+        run: |
+          set -euo pipefail
+          test "$STILL_UNPUBLISHED" = false
+          prefix="htmlapps-max-text-print-$RELEASE_TAG"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern "$prefix.html" --pattern "$prefix.self-extract.html" \
+            --pattern "$prefix.zip" --pattern 'SHA256SUMS.txt'
+          python3 scripts/stage-release-pages.py release verified "$RELEASE_VERSION" "$GITHUB_SHA"
+
+      - name: Configure GitHub Pages
+        if: steps.pages.outputs.ready == 'true'
+        uses: actions/configure-pages@v6
+
+      # Both upload and deploy live in the same job, so deploy-only retries
+      # create a fresh name while reusing the original published build bytes.
+      - name: Upload verified GitHub Pages artifact for this attempt
+        if: steps.pages.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: verified
+          include-hidden-files: true
+
+      - name: Verify current main immediately before deployment
+        if: steps.pages.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publication-state.cjs main
+
+      - name: Deploy exact published release to GitHub Pages
+        if: steps.pages.outputs.ready == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

@@ -202,3 +202,9 @@ if ($LASTEXITCODE -ne 0) { throw "User-facing help copy regression failed." }
 
 & node (Join-Path $Root "tests/print-settings.test.cjs") "src/index.template.html" "dist/index.html" "dist/index.self-extract.html" "max-text-print.html"
 if ($LASTEXITCODE -ne 0) { throw "Print settings regression failed." }
+
+& node --test (Join-Path $Root "tests/publication-state.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Publication-state regression failed." }
+
+& node (Join-Path $Root "tests/draft-input.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Draft input regression failed." }

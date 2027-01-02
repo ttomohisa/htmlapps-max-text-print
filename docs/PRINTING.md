@@ -23,7 +23,7 @@ A3 is 297 × 420 mm, A5 is 148 × 210 mm and Letter is 215.9 × 279.4 mm. Landsc
 - **Each line** uses one page per non-empty line, trimming leading and trailing whitespace.
 - **Each character** skips whitespace and groups graphemes when `Intl.Segmenter` is available. Otherwise, it splits by Unicode code point.
 
-For more than **200 pages**, split the input into batches. The app disables **Print** but still lets you preview individual pages. The browser’s print shortcut (Ctrl+P or Cmd+P) bypasses the disabled button and may print just the page on screen.
+For more than **200 pages**, split the input into batches. The app disables **Print** but still lets you preview individual pages. The browser’s print shortcut (Ctrl+P or Cmd+P) remains available, but the generated print preview shows the reason when the app cannot print. It does not silently print only the selected page. The same applies to invalid or over-limit input.
 
 Each page gets its own maximum size by default. Common sizing uses the smallest of those maxima so every page fits. Auto orientation compares portrait and landscape using the selected sizing rule.
 

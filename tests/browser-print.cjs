@@ -37,6 +37,41 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
  check(focused.visible&&focused.center&&focused.top>=focused.header+4&&focused.bottom<=focused.height-4,
   'Tab exposes Print and its focus ring below the header',focused);
  await keyboard.close();
+ // Tab and Shift+Tab through compact settings without scrollIntoView helpers.
+ for(const [width,height,locale] of [[320,568,'ja-JP'],[390,844,'en-US'],[844,390,'ja-JP']]){
+  const narrow=await browser.newPage({viewport:{width,height},locale,hasTouch:true});
+  await narrow.goto(source);
+  check(await narrow.locator('[data-bk-footer]').isHidden(),`compact footer stays hidden ${width}x${height}/${locale}`);
+  await narrow.locator('#editor').fill('Entrance\nExit');
+  await narrow.locator('#mobilePageSplitSelect').selectOption('line');
+  await narrow.locator('#mobileSettingsToggle').click();
+  await narrow.locator('#mobileExtraSettingsToggle').click();
+  await narrow.waitForFunction(()=>!document.querySelector('#mobilePrintButton').disabled);
+  await narrow.evaluate(()=>window.scrollTo(0,0));
+  await narrow.locator('#languageButton').focus();
+  const reached=new Set(),occluded=[];
+  for(const key of ['Tab','Shift+Tab']){
+   for(let i=0;i<38;i++){
+    await narrow.keyboard.press(key);
+    const info=await narrow.evaluate(async()=>{
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const el=document.activeElement;
+     if(!el||el===document.body||el.closest('.topbar,dialog,.mobile-bottom,.toast'))return null;
+     const r=el.getBoundingClientRect(),bar=document.querySelector('.mobile-bottom').getBoundingClientRect(),header=document.querySelector('header').getBoundingClientRect();
+     return {id:el.id||el.getAttribute('data-i18n')||el.tagName,
+       top:r.top,bottom:r.bottom,header:header.bottom,limit:bar.top,
+       fits:r.height<=bar.top-header.bottom-12};
+    });
+    if(info){
+     reached.add(info.id);
+     if(info.fits&&(info.top<info.header+4||info.bottom>info.limit-4))occluded.push(info);
+    }
+   }
+  }
+  check(['mobilePageSplitSelect','textAlign','verticalAlign','uniformFontToggle'].every(id=>reached.has(id))&&occluded.length===0,
+   `compact keyboard focus clears fixed chrome ${width}x${height}/${locale}`,{reached:[...reached],occluded});
+  await narrow.close();
+ }
  // Block access before startup, including the localStorage getter. Keep each
  // failure in a separate context so later PDF checks use normal storage.
  for(const [width,height] of [[1360,900],[320,568],[393,252]]){
@@ -366,19 +401,82 @@ const check=(ok,label,details)=>{results.push({label,ok,details});if(!ok)failure
   check(guarded&&clipped.equals(full),`vertical monospace CJK ink fits at line height ${leading}`);
   await page.emulateMedia({media:'screen'});
  }
+ // Fallback glyph ink may extend beyond the font metric box, including
+ // Arabic descenders. Test ordinary Arabic with and without vowel marks in
+ // real print media, retaining all existing CJK/letter-spacing checks above.
+ await setting('fontFamily','sans');
+ await page.locator('#lineHeight').evaluate(el=>{el.value='1.05';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ for(const text of ['مرحبا بالعالم','مَرْحَبًا بالعالم']){
+  await page.locator('#editor').fill(text);await ready();
+  for(const writing of ['horizontal-tb','vertical-rl']){
+   await setting('writingMode',writing);
+   for(const leading of ['1.05','0.85']){
+    await page.locator('#lineHeight').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},leading);await ready();
+    await page.emulateMedia({media:'print'});
+    const sheet=page.locator('.paper'),content=sheet.locator('.paper-content');
+    const clipped=await sheet.screenshot();
+    await content.evaluate(el=>{el.style.overflow='visible';});
+    const full=await sheet.screenshot();
+    await content.evaluate(el=>{el.style.overflow='';});
+    check(clipped.equals(full),`Arabic ink stays inside the safe area ${text}/${writing}/${leading}`);
+    await page.emulateMedia({media:'screen'});
+   }
+  }
+ }
  await setting('writingMode','horizontal-tb');
  await page.locator('#pageSplitGroup [data-value="line"]').click();
  await page.locator('#uniformFontToggle').check();await ready();
  await page.locator('#lineHeight').evaluate(el=>{el.value='1.05';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#letterSpacing').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ // Use a count of DOM measurement calls, not a machine-specific time limit.
+ // Repeated page content shares one measurement, and unchanged print rechecks
+ // only the final geometry rather than running the complete binary search.
+ await page.locator('#editor').fill(Array(200).fill('受付 Desk').join('\n'));await ready();
+ await page.evaluate(()=>document.fonts.ready);
+ const measurementCount=await page.evaluate(()=>{
+  const original=document.createRange;let count=0;
+  document.createRange=function(){count++;return original.call(this);};
+  try{
+   window.dispatchEvent(new Event('beforeprint'));const cached=count;
+   count=0;
+   document.fonts.dispatchEvent(new Event('loadingdone'));
+   window.dispatchEvent(new Event('beforeprint'));
+   return {cached,invalidated:count};
+  }finally{document.createRange=original;}
+ });
+ check(measurementCount.cached<=2&&measurementCount.invalidated>10&&measurementCount.invalidated<80,
+  'repeated pages and unchanged print reuse fits; font events invalidate the cache',measurementCount);
  await page.locator('#editor').fill(Array.from({length:200},(_,i)=>`Page ${i+1}`).join('\n'));await ready();
  check(await page.locator('.paper').count()===200,'200 pages rendered');
  const manySizes=await fonts();check(new Set(manySizes).size===1,'200 pages share common size');
  await page.locator('#pageNumber').fill('180');await page.locator('#goPageButton').click();check(await page.locator('.paper.is-preview-active').getAttribute('data-page-index')==='179','direct jump to page 180');
  await page.locator('#editor').fill(Array.from({length:201},(_,i)=>`Page ${i+1}`).join('\n'));
  await page.waitForFunction(()=>document.querySelector('#pageLimitWarning').classList.contains('show'));check(!(await page.locator('#printButton').isEnabled()),'201 pages disable printing');
+ // Native Ctrl+P cannot be canceled. Show a clear warning sheet instead of
+ // silently treating the current preview as a valid complete print job.
+ await page.emulateMedia({media:'print'});
+ let blocked=await PDFDocument.load(await page.pdf({preferCSSPageSize:true,printBackground:true}));
+ check(blocked.getPageCount()===1&&await page.locator('#printGuard').isVisible()&&
+   !(await page.locator('#pagesContainer').isVisible())&&/201/.test(await page.locator('#printGuard').textContent())&&/200/.test(await page.locator('#printGuard').textContent()),
+  'native print of an over-limit job contains a warning, not a partial sign');
+ await page.emulateMedia({media:'screen'});
+ check(await page.locator('.paper.is-preview-active').isVisible(),'over-limit page remains available for preview');
+
  await page.locator('#editor').fill('受付\nこちらでご案内します');await ready();
- await page.locator('#pageSplitGroup [data-value="single"]').click();await setting('paperSize','A4');await setting('writingMode','vertical-rl');await page.locator('#editor').fill('「受付」ABC 123、。\nご案内（２階）');await ready();
+ await page.emulateMedia({media:'print'});
+ check(!(await page.locator('#printGuard').isVisible())&&await page.locator('#pagesContainer').isVisible(),'valid job restores real print output after warning');
+ await page.emulateMedia({media:'screen'});
+ await page.locator('#pageSplitGroup [data-value="single"]').click();await setting('paperSize','A4');
+ await page.locator('#marginGroup [data-value="0"]').click();await ready();
+ await page.locator('#backgroundColor').fill('#164a47');await ready();
+ await page.emulateMedia({media:'print'});
+ const colored=await PDFDocument.load(await page.pdf({path:path.join(out,'zero-margin-color.pdf'),preferCSSPageSize:true,printBackground:true}));
+ check(colored.getPageCount()===1&&await page.evaluate(()=>document.querySelector('#printPageStyle').sheet.cssRules[0].style.backgroundColor==='rgb(22, 74, 71)'),
+  'full-page background is independent of the one-pixel print flow tolerance');
+ await page.emulateMedia({media:'screen'});
+ await page.locator('#backgroundColor').fill('#ffffff');await ready();
+ await page.locator('#marginGroup [data-value="10"]').click();await ready();
+ await setting('writingMode','vertical-rl');await page.locator('#editor').fill('「受付」ABC 123、。\nご案内（２階）');await ready();
  await page.emulateMedia({media:'print'});await page.pdf({path:path.join(out,'vertical-mixed.pdf'),preferCSSPageSize:true,printBackground:true});await page.emulateMedia({media:'screen'});
  await page.emulateMedia({media:'screen'});await setting('paperSize','A4');await setting('writingMode','vertical-rl');await page.locator('#pageSplitGroup [data-value="single"]').click();await page.locator('#editor').fill('春の文化祭\n開催のご案内');await ready();
  if(await page.locator('html').getAttribute('lang')!=='ja')await page.locator('#languageButton').click();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(out,'screenshot-ja.png')});

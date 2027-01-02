@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.6 - 2027-01-02
+
+### English
+
+- Warn when pasted text would exceed the input limit instead of silently losing text.
+- Prevent changes in a second tab from restoring text cleared in the first tab.
+- Improve text fitting for complex scripts, preserve full-page backgrounds, and make large print jobs more responsive.
+- If the current print job cannot be generated, the browser print shortcut no longer silently prints only the preview page.
+- Keep keyboard-focused controls visible above the mobile Print bar.
+- Distinguish Pages setup from API errors and make workflow artifacts safe to retry.
+- Update the development-only Playwright to 1.66.1 and Wrangler to 4.177.0. The app still has no runtime package dependencies.
+
+### 日本語
+
+- 入力上限を超える貼り付けで文字が黙って欠けないよう、警告を表示します。
+- 別タブの設定変更で、消去済みの文字が復活する問題を修正しました。
+- アラビア語などの文字の欠け、背景色の端に残る白線、大量ページ印刷時の待ち時間を改善しました。
+- 印刷できない状態でブラウザの印刷機能を使っても、プレビュー中の1枚だけが黙って印刷されないようにしました。
+- スマホでTabキーで移動した操作項目が固定印刷ボタンに隠れないようにしました。
+- GitHub Pagesの設定未完了とAPIエラーを区別し、Actionsを再実行できるようにしました。
+- 開発・公開検証用のPlaywrightとWranglerを更新しました。アプリ本体の依存パッケージは引き続きありません。
+
 ## 1.2.5 - 2026-12-31
 
 ### English
